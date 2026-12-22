@@ -2,7 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d1611">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Gnomo na Floresta do Folclore</title>
 <style>
   * {
@@ -11,25 +13,43 @@
     padding: 0;
     user-select: none;
     -webkit-user-select: none;
-    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  body {
+  html, body {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
     background: radial-gradient(circle at top, #18261e 0%, #090e0b 100%);
     color: #fff;
     font-family: 'Courier New', Courier, monospace;
+  }
+
+  body {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-height: 100vh;
-    overflow: hidden;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  #app-shell {
+    width: 100%;
+    max-width: 880px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px;
   }
 
   #game-wrapper {
     position: relative;
     width: 100%;
-    max-width: 860px;
     aspect-ratio: 16 / 9;
     border: 4px solid #d8c3a5;
     border-radius: 12px;
@@ -42,65 +62,69 @@
     display: block;
     width: 100%;
     height: 100%;
+    touch-action: none;
   }
 
+  /* ================= HUD ================= */
   #hud {
     position: absolute;
     top: 8px;
-    left: 10px;
-    right: 10px;
+    left: 8px;
+    right: 8px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
     gap: 6px;
-    font-size: clamp(10px, 1.6vw, 14px);
+    font-size: clamp(10px, 2.6vw, 14px);
     font-weight: bold;
     text-shadow: 2px 2px 0 #000;
     z-index: 5;
+    pointer-events: none;
   }
 
   .hud-group {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
-    background: rgba(15, 22, 18, 0.72);
-    border: 1px solid rgba(255, 232, 182, 0.3);
-    padding: 4px 10px;
+    background: rgba(12, 19, 15, 0.74);
+    border: 1px solid rgba(255, 232, 182, 0.28);
+    padding: 4px 8px;
     border-radius: 8px;
-    pointer-events: none;
     backdrop-filter: blur(2px);
+    white-space: nowrap;
   }
 
   .hud-btns {
     display: flex;
-    gap: 6px;
+    gap: 5px;
+    pointer-events: auto;
   }
 
   .hud-btn {
     pointer-events: auto;
-    background: rgba(15, 22, 18, 0.78);
-    border: 1px solid rgba(255, 232, 182, 0.6);
+    background: rgba(12, 19, 15, 0.8);
+    border: 1px solid rgba(255, 232, 182, 0.55);
     color: #fff;
     border-radius: 8px;
-    padding: 4px 9px;
+    padding: 4px 8px;
     cursor: pointer;
     font-family: inherit;
     font-size: 12px;
     font-weight: bold;
+    touch-action: manipulation;
   }
 
   .hud-btn:hover { background: rgba(45, 70, 56, 0.85); }
-  .hud-btn.muted { opacity: 0.5; }
+  .hud-btn.muted { opacity: 0.45; }
 
   #progress-wrap {
     position: absolute;
     top: 38px;
-    left: 12px;
-    right: 12px;
-    height: 6px;
-    background: rgba(0,0,0,0.5);
-    border: 1px solid rgba(255,255,255,0.18);
+    left: 10px;
+    right: 10px;
+    height: 5px;
+    background: rgba(0,0,0,0.52);
+    border: 1px solid rgba(255,255,255,0.16);
     border-radius: 4px;
     overflow: hidden;
     pointer-events: none;
@@ -121,18 +145,19 @@
     top: 50px;
     left: 50%;
     transform: translateX(-50%);
+    max-width: 92%;
     background: linear-gradient(180deg, #ffd166, #f4a261);
     color: #1b150e;
     border: 2px solid #fff;
-    padding: 5px 15px;
-    border-radius: 20px;
-    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 18px;
+    font-size: clamp(10px, 2.8vw, 12px);
     font-weight: bold;
     opacity: 0;
     transition: opacity 0.25s;
     pointer-events: none;
     z-index: 7;
-    white-space: nowrap;
+    text-align: center;
     box-shadow: 0 4px 12px rgba(0,0,0,0.5);
   }
 
@@ -141,7 +166,7 @@
     top: 50px;
     left: 50%;
     transform: translateX(-50%);
-    width: 64%;
+    width: min(86%, 460px);
     display: none;
     flex-direction: column;
     align-items: center;
@@ -150,17 +175,17 @@
   }
 
   #boss-name {
-    font-size: 13px;
+    font-size: clamp(10px, 2.6vw, 13px);
     font-weight: bold;
     text-shadow: 2px 2px 0 #000;
     margin-bottom: 4px;
     color: #ffd166;
-    letter-spacing: 0.5px;
+    text-align: center;
   }
 
   #boss-bar-bg {
     width: 100%;
-    height: 14px;
+    height: 13px;
     background: #1b171c;
     border: 2px solid #f8f9fa;
     border-radius: 8px;
@@ -175,46 +200,48 @@
     transition: width 0.15s;
   }
 
+  /* ================= OVERLAY ================= */
   #overlay {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at center, rgba(16, 28, 22, 0.88), rgba(6, 10, 8, 0.95));
+    background: radial-gradient(circle at center, rgba(16, 28, 22, 0.9), rgba(6, 10, 8, 0.96));
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 22px;
+    padding: 18px;
+    overflow-y: auto;
     z-index: 10;
   }
 
   #overlay.hidden { display: none; }
 
   #overlay h1 {
-    font-size: clamp(20px, 4vw, 33px);
+    font-size: clamp(19px, 5vw, 32px);
     color: #ffd166;
     text-shadow: 3px 3px 0 #000, 0 0 18px rgba(255, 209, 102, 0.35);
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
 
   #overlay p {
-    font-size: clamp(11px, 1.8vw, 14px);
-    line-height: 1.55;
-    margin-bottom: 20px;
+    font-size: clamp(11px, 3vw, 14px);
+    line-height: 1.5;
+    margin-bottom: 18px;
     color: #e9ecef;
-    max-width: 640px;
+    max-width: 600px;
   }
 
   .overlay-actions {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
     justify-content: center;
   }
 
   .btn-start {
-    padding: 11px 26px;
-    font-size: 15px;
+    padding: 12px 24px;
+    font-size: clamp(13px, 3.5vw, 15px);
     font-family: inherit;
     font-weight: bold;
     background: linear-gradient(180deg, #e63946, #b51724);
@@ -223,6 +250,7 @@
     border-radius: 10px;
     cursor: pointer;
     box-shadow: 0 4px 0 #6e0d15;
+    touch-action: manipulation;
   }
 
   .btn-secondary {
@@ -233,101 +261,264 @@
 
   .btn-start:active { transform: translateY(3px); }
 
+  /* ================= PAINEL DE CONTROLES (CONSOLE INFERIOR) ================= */
   #mobile-controls {
+    width: 100%;
     display: flex;
     justify-content: space-between;
-    width: 100%;
-    max-width: 860px;
-    padding: 10px 14px;
-    gap: 10px;
+    align-items: center;
+    padding: 10px 16px;
+    gap: 12px;
+    touch-action: none;
   }
 
-  .ctrl-group { display: flex; gap: 10px; align-items: center; }
+  #dpad-zone {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 6px;
+    border-radius: 44px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 232, 182, 0.16);
+    touch-action: none;
+  }
+
+  .action-zone {
+    display: flex;
+    gap: 14px;
+    align-items: flex-end;
+    touch-action: none;
+  }
 
   .ctrl-btn {
-    width: 58px;
-    height: 58px;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.14);
-    border: 2px solid rgba(255, 232, 182, 0.55);
+    background: linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.08));
+    border: 2.5px solid rgba(255, 232, 182, 0.6);
     color: #fff;
-    font-size: 22px;
+    font-size: 24px;
     font-weight: bold;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     touch-action: none;
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.5), inset 0 2px 3px rgba(255,255,255,0.22);
+    transition: transform 0.06s, background 0.06s;
   }
 
-  .ctrl-btn:active { background: rgba(255, 255, 255, 0.38); }
-  .ctrl-throw { background: rgba(214, 40, 40, 0.72); font-size: 20px; }
-  .ctrl-jump { width: 68px; height: 68px; background: rgba(45, 106, 79, 0.8); }
+  .ctrl-btn small {
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    margin-top: 1px;
+    opacity: 0.9;
+  }
 
-  @media (min-width: 900px) {
-    #mobile-controls { opacity: 0.45; }
+  .ctrl-btn.pressed,
+  .ctrl-btn:active {
+    transform: translateY(3px) scale(0.95);
+    box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+    background: rgba(255, 232, 182, 0.38);
+  }
+
+  .ctrl-throw {
+    width: 68px;
+    height: 68px;
+    background: linear-gradient(180deg, rgba(230, 57, 70, 0.9), rgba(157, 2, 8, 0.9));
+    border-color: #ffd166;
+    font-size: 22px;
+  }
+
+  .ctrl-throw.pressed {
+    background: #ff4d6d;
+  }
+
+  .ctrl-jump {
+    width: 78px;
+    height: 78px;
+    margin-bottom: 10px;
+    background: linear-gradient(180deg, rgba(64, 145, 108, 0.92), rgba(27, 67, 50, 0.95));
+    border-color: #95d5b2;
+    font-size: 24px;
+  }
+
+  .ctrl-jump.pressed {
+    background: #52b788;
+  }
+
+  /* ================= MODO VERTICAL (CELULAR RETRATO) ================= */
+  @media (orientation: portrait), (max-width: 768px) {
+    #app-shell {
+      max-width: 100%;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      gap: 0;
+      justify-content: space-between;
+    }
+
+    #game-wrapper {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      aspect-ratio: auto;
+      border: none;
+      border-bottom: 3px solid #d8c3a5;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    #mobile-controls {
+      flex: 0 0 auto;
+      background: linear-gradient(180deg, #16211b 0%, #0b110d 100%);
+      padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+      min-height: 148px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+
+    #hud {
+      flex-wrap: wrap;
+      row-gap: 4px;
+    }
+
+    .hud-group {
+      padding: 3px 7px;
+      gap: 6px;
+    }
+
+    #progress-wrap {
+      top: 40px;
+    }
+
+    #boss-bar-wrap, #toast {
+      top: 52px;
+    }
+  }
+
+  /* Celulares muito estreitos (ex: 360px) */
+  @media (max-width: 400px) and (orientation: portrait) {
+    .ctrl-btn { width: 58px; height: 58px; font-size: 22px; }
+    .ctrl-throw { width: 62px; height: 62px; }
+    .ctrl-jump { width: 72px; height: 72px; }
+    #dpad-zone, .action-zone { gap: 10px; }
+    #mobile-controls { padding: 12px 10px calc(14px + env(safe-area-inset-bottom)); min-height: 132px; }
+    #hud { font-size: 10px; }
+  }
+
+  /* Celular na horizontal (paisagem baixa): controles flutuantes nas bordas */
+  @media (max-height: 520px) and (orientation: landscape) {
+    #app-shell {
+      max-width: 100%;
+      height: 100%;
+      padding: 0;
+      gap: 0;
+    }
+    #game-wrapper {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      border: none;
+      border-radius: 0;
+    }
+    #mobile-controls {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 4px;
+      padding: 6px 14px;
+      background: transparent;
+      min-height: 0;
+      pointer-events: none;
+      z-index: 8;
+    }
+    #dpad-zone, .action-zone { pointer-events: auto; opacity: 0.78; }
+    .ctrl-btn { width: 54px; height: 54px; font-size: 20px; }
+    .ctrl-throw { width: 58px; height: 58px; }
+    .ctrl-jump { width: 66px; height: 66px; margin-bottom: 4px; }
+  }
+
+  /* Desktop grande */
+  @media (min-width: 900px) and (min-height: 560px) {
+    #mobile-controls {
+      opacity: 0.55;
+      padding: 4px 12px;
+    }
+    #mobile-controls:hover { opacity: 0.95; }
+    .ctrl-btn { width: 54px; height: 54px; font-size: 20px; }
+    .ctrl-throw { width: 58px; height: 58px; }
+    .ctrl-jump { width: 64px; height: 64px; margin-bottom: 0; }
   }
 </style>
 </head>
 <body>
 
-<div id="game-wrapper">
-  <div id="hud">
-    <div class="hud-group">
-      <span>FASE <span id="level-num">1</span>/5</span>
-      <span>PTS <span id="score">0</span></span>
-      <span id="power-badge">⚡SUPER</span>
-      <span id="rune-badge">🔑RUNA</span>
+<div id="app-shell">
+  <div id="game-wrapper">
+    <div id="hud">
+      <div class="hud-group">
+        <span>F<span id="level-num">1</span>/5</span>
+        <span>PTS <span id="score">0</span></span>
+        <span id="power-badge">⚡</span>
+        <span id="rune-badge">🔑</span>
+      </div>
+      <div class="hud-group">
+        <span>🍄<span id="ammo">0</span></span>
+        <span>🔍<span id="secrets-hud">0/0</span></span>
+        <span>❤️<span id="lives">5</span></span>
+      </div>
+      <div class="hud-btns">
+        <button class="hud-btn" id="btn-pause" title="Pausar (P)">⏸</button>
+        <button class="hud-btn" id="btn-music" title="Música">🎵</button>
+        <button class="hud-btn" id="btn-sound" title="Efeitos">🔊</button>
+      </div>
     </div>
-    <div class="hud-group">
-      <span>🍄<span id="ammo">0</span></span>
-      <span>🔍<span id="secrets-hud">0/0</span></span>
-      <span>❤️<span id="lives">5</span></span>
+
+    <div id="progress-wrap"><div id="progress-fill"></div></div>
+    <div id="toast">✨ AVISO</div>
+
+    <div id="boss-bar-wrap">
+      <div id="boss-name">CHEFÃO</div>
+      <div id="boss-bar-bg"><div id="boss-bar-fill"></div></div>
     </div>
-    <div class="hud-btns">
-      <button class="hud-btn" id="btn-pause" title="Pausar (P)">⏸</button>
-      <button class="hud-btn" id="btn-music" title="Ligar/Desligar Música">🎵</button>
-      <button class="hud-btn" id="btn-sound" title="Ligar/Desligar Efeitos">🔊</button>
+
+    <div id="overlay">
+      <h1 id="overlay-title">GNOMO NA FLORESTA DO FOLCLORE</h1>
+      <p id="overlay-msg">
+        Explore 5 fases longas com trilha sonora dinâmica, fogueiras de checkpoint, rios, emboscadas e portões rúnicos.<br>
+        Fuja dos cachorros pelo chão, procure moitas brilhantes (+15% munição) e suba nas torres altas para pegar <b>❤️ Corações de Vida</b>!<br>
+        🍄 Vermelho: munição • 🟣 Roxo: Superpoder • 🟢 Verde: -1 vida • ❤️ Coração: +1 vida<br>
+        <b>No celular:</b> use os botões abaixo • <b>No PC:</b> Setas/WASD, Espaço e F/X
+      </p>
+      <div class="overlay-actions">
+        <button class="btn-start" id="btn-play">COMEÇAR AVENTURA</button>
+        <button class="btn-start btn-secondary" id="btn-retry-stage">REINICIAR FASE</button>
+      </div>
     </div>
+
+    <canvas id="game" width="840" height="472"></canvas>
   </div>
 
-  <div id="progress-wrap"><div id="progress-fill"></div></div>
-  <div id="toast">✨ AVISO</div>
-
-  <div id="boss-bar-wrap">
-    <div id="boss-name">CHEFÃO</div>
-    <div id="boss-bar-bg"><div id="boss-bar-fill"></div></div>
-  </div>
-
-  <div id="overlay">
-    <h1 id="overlay-title">GNOMO NA FLORESTA DO FOLCLORE</h1>
-    <p id="overlay-msg">
-      Explore 5 fases longas com trilha sonora dinâmica, fogueiras de checkpoint, rios, emboscadas e portões rúnicos.<br>
-      Fuja dos cachorros pelo chão (não dá para matá-los!), procure moitas brilhantes (+15% munição) e suba nas torres altas para pegar <b>❤️ Corações de Vida</b>!<br>
-      🍄 Vermelho: munição | 🟣 Roxo: Superpoder | 🟢 Verde: -1 vida | ❤️ Coração: +1 vida<br>
-      <b>Setas/WASD</b> mover • <b>Espaço</b> pular • <b>F / X</b> arremessar • <b>P</b> pausar
-    </p>
-    <div class="overlay-actions">
-      <button class="btn-start" id="btn-play">COMEÇAR AVENTURA</button>
-      <button class="btn-start btn-secondary" id="btn-retry-stage">REINICIAR FASE</button>
+  <div id="mobile-controls">
+    <div id="dpad-zone">
+      <button class="ctrl-btn" id="btn-left" aria-label="Esquerda">◀</button>
+      <button class="ctrl-btn" id="btn-right" aria-label="Direita">▶</button>
     </div>
-  </div>
-
-  <canvas id="game" width="840" height="472"></canvas>
-</div>
-
-<div id="mobile-controls">
-  <div class="ctrl-group">
-    <button class="ctrl-btn" id="btn-left">◀</button>
-    <button class="ctrl-btn" id="btn-right">▶</button>
-  </div>
-  <div class="ctrl-group">
-    <button class="ctrl-btn ctrl-throw" id="btn-throw">🍄</button>
-    <button class="ctrl-btn ctrl-jump" id="btn-jump">▲</button>
+    <div class="action-zone">
+      <button class="ctrl-btn ctrl-throw" id="btn-throw" aria-label="Arremessar Cogumelo">
+        <span>🍄</span><small>ATACAR</small>
+      </button>
+      <button class="ctrl-btn ctrl-jump" id="btn-jump" aria-label="Pular">
+        <span>▲</span><small>PULAR</small>
+      </button>
+    </div>
   </div>
 </div>
 
 <script>
+const wrapper = document.getElementById('game-wrapper');
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
@@ -352,6 +543,37 @@ const overlayTitle = document.getElementById('overlay-title');
 const overlayMsg = document.getElementById('overlay-msg');
 const btnPlay = document.getElementById('btn-play');
 const btnRetryStage = document.getElementById('btn-retry-stage');
+
+// ================= VIEWPORT RESPONSIVO (RETRATO & PAISAGEM) =================
+let viewW = 840;
+let viewH = 472;
+let worldOffsetY = 0;
+let dpr = 1;
+
+function resizeCanvas() {
+  const rect = wrapper.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const aspect = rect.width / rect.height;
+
+  if (aspect < 1.15) {
+    // Celular na vertical (retrato): mantém largura jogável confortável e expande o céu
+    viewW = 470;
+    viewH = Math.max(472, Math.round(viewW / aspect));
+  } else {
+    // Paisagem / Desktop
+    viewH = 472;
+    viewW = Math.min(1040, Math.max(600, Math.round(viewH * aspect)));
+  }
+
+  worldOffsetY = Math.max(0, viewH - 472);
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(viewW * dpr);
+  canvas.height = Math.round(viewH * dpr);
+  initAmbientParticles();
+}
+
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
 
 // ================= AUDIO RETRÔ & TRILHA SONORA (Web Audio API) =================
 let audioCtx = null;
@@ -645,9 +867,24 @@ let bossStartAmmo = 0;
 
 const keys = { left: false, right: false, jump: false };
 
+function resetInputState() {
+  keys.left = false;
+  keys.right = false;
+  keys.jump = false;
+  btnLeft.classList.remove('pressed');
+  btnRight.classList.remove('pressed');
+  btnJump.classList.remove('pressed');
+  btnThrow.classList.remove('pressed');
+  dpadPointerId = null;
+  jumpPointerId = null;
+}
+
+window.addEventListener('blur', resetInputState);
+
 function togglePause() {
   if (gameState === 'playing') {
     gameState = 'paused';
+    resetInputState();
     syncMusic();
     overlayTitle.textContent = 'JOGO PAUSADO';
     overlayMsg.textContent = `Fase ${currentLevel + 1}: ${LEVELS[currentLevel].bossName} • Pontuação atual: ${score}`;
@@ -663,39 +900,98 @@ function togglePause() {
 
 btnPause.addEventListener('click', togglePause);
 
+// ================= CONTROLES TECLADO + MULTI-TOUCH POINTER =================
+const dpadZone = document.getElementById('dpad-zone');
+const btnLeft = document.getElementById('btn-left');
+const btnRight = document.getElementById('btn-right');
+const btnJump = document.getElementById('btn-jump');
+const btnThrow = document.getElementById('btn-throw');
+
+let dpadPointerId = null;
+let jumpPointerId = null;
+
+function updateDpadFromX(clientX) {
+  const rect = dpadZone.getBoundingClientRect();
+  const mid = rect.left + rect.width / 2;
+  if (clientX < mid) {
+    keys.left = true;
+    keys.right = false;
+    btnLeft.classList.add('pressed');
+    btnRight.classList.remove('pressed');
+  } else {
+    keys.left = false;
+    keys.right = true;
+    btnRight.classList.add('pressed');
+    btnLeft.classList.remove('pressed');
+  }
+}
+
+dpadZone.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  initAudio();
+  dpadPointerId = e.pointerId;
+  try { dpadZone.setPointerCapture(e.pointerId); } catch (_) {}
+  updateDpadFromX(e.clientX);
+});
+
+dpadZone.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== dpadPointerId) return;
+  e.preventDefault();
+  updateDpadFromX(e.clientX);
+});
+
+function releaseDpad(e) {
+  if (e.pointerId !== dpadPointerId) return;
+  dpadPointerId = null;
+  keys.left = false;
+  keys.right = false;
+  btnLeft.classList.remove('pressed');
+  btnRight.classList.remove('pressed');
+}
+dpadZone.addEventListener('pointerup', releaseDpad);
+dpadZone.addEventListener('pointercancel', releaseDpad);
+
+btnJump.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  initAudio();
+  jumpPointerId = e.pointerId;
+  try { btnJump.setPointerCapture(e.pointerId); } catch (_) {}
+  keys.jump = true;
+  btnJump.classList.add('pressed');
+});
+
+function releaseJump(e) {
+  if (e.pointerId !== jumpPointerId) return;
+  jumpPointerId = null;
+  keys.jump = false;
+  btnJump.classList.remove('pressed');
+}
+btnJump.addEventListener('pointerup', releaseJump);
+btnJump.addEventListener('pointercancel', releaseJump);
+
+btnThrow.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  initAudio();
+  try { btnThrow.setPointerCapture(e.pointerId); } catch (_) {}
+  btnThrow.classList.add('pressed');
+  if (gameState === 'playing') throwMushroom();
+});
+btnThrow.addEventListener('pointerup', () => btnThrow.classList.remove('pressed'));
+btnThrow.addEventListener('pointercancel', () => btnThrow.classList.remove('pressed'));
+
 window.addEventListener('keydown', (e) => {
   initAudio();
   if (['KeyP', 'Escape'].includes(e.code)) { togglePause(); return; }
-  if (['ArrowLeft', 'KeyA'].includes(e.code)) keys.left = true;
-  if (['ArrowRight', 'KeyD'].includes(e.code)) keys.right = true;
-  if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) { keys.jump = true; e.preventDefault(); }
+  if (['ArrowLeft', 'KeyA'].includes(e.code)) { keys.left = true; btnLeft.classList.add('pressed'); }
+  if (['ArrowRight', 'KeyD'].includes(e.code)) { keys.right = true; btnRight.classList.add('pressed'); }
+  if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) { keys.jump = true; btnJump.classList.add('pressed'); e.preventDefault(); }
   if (['KeyF', 'KeyX', 'Enter'].includes(e.code) && gameState === 'playing') throwMushroom();
 });
 window.addEventListener('keyup', (e) => {
-  if (['ArrowLeft', 'KeyA'].includes(e.code)) keys.left = false;
-  if (['ArrowRight', 'KeyD'].includes(e.code)) keys.right = false;
-  if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) keys.jump = false;
+  if (['ArrowLeft', 'KeyA'].includes(e.code)) { keys.left = false; btnLeft.classList.remove('pressed'); }
+  if (['ArrowRight', 'KeyD'].includes(e.code)) { keys.right = false; btnRight.classList.remove('pressed'); }
+  if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) { keys.jump = false; btnJump.classList.remove('pressed'); }
 });
-
-function bindTouch(id, keyName, isAction = false) {
-  const el = document.getElementById(id);
-  const start = (e) => {
-    e.preventDefault();
-    initAudio();
-    if (isAction) { if (gameState === 'playing') throwMushroom(); }
-    else keys[keyName] = true;
-  };
-  const end = (e) => { e.preventDefault(); if (!isAction) keys[keyName] = false; };
-  el.addEventListener('touchstart', start, { passive: false });
-  el.addEventListener('touchend', end, { passive: false });
-  el.addEventListener('mousedown', start);
-  el.addEventListener('mouseup', end);
-  el.addEventListener('mouseleave', end);
-}
-bindTouch('btn-left', 'left');
-bindTouch('btn-right', 'right');
-bindTouch('btn-jump', 'jump');
-bindTouch('btn-throw', 'throw', true);
 
 // ================= FASES (BIOMAS + FOLCLORE + ESCASSEZ + CORAÇÕES DE VIDA) =================
 const LEVELS = [
@@ -756,10 +1052,8 @@ const LEVELS = [
   }
 ];
 
-// 3 Torres/Desafios Elevados para Corações de Vida (estilo o desafio da Runa)
 const HEART_CHALLENGES = [
   {
-    // Desafio 1 (Setor 1 — partindo da plataforma 2660, y:325)
     plats: [
       { x: 2820, y: 235, w: 92, h: 18, type: 'fragile', shake: 0, broken: false, respawn: 0 },
       { x: 2945, y: 155, w: 105, h: 20, type: 'plat' }
@@ -767,7 +1061,6 @@ const HEART_CHALLENGES = [
     heart: { x: 2998, y: 120 }
   },
   {
-    // Desafio 2 (Setor 3 — após os rios, partindo da plataforma 8890, y:325)
     plats: [
       { x: 9050, y: 235, w: 92, h: 18, type: 'fragile', shake: 0, broken: false, respawn: 0 },
       { x: 9185, y: 155, w: 105, h: 20, type: 'plat' }
@@ -775,7 +1068,6 @@ const HEART_CHALLENGES = [
     heart: { x: 9238, y: 120 }
   },
   {
-    // Desafio 3 (Setor 5 — antes do covil do chefão, partindo da plataforma 20360, y:325)
     plats: [
       { x: 20520, y: 235, w: 92, h: 18, type: 'fragile', shake: 0, broken: false, respawn: 0 },
       { x: 20650, y: 155, w: 110, h: 20, type: 'plat' }
@@ -835,8 +1127,8 @@ function initAmbientParticles() {
   ambientParticles = [];
   for (let i = 0; i < 36; i++) {
     ambientParticles.push({
-      x: Math.random() * canvas.width,
-      y: Math.random() * (GROUND_Y - 20),
+      x: Math.random() * viewW,
+      y: -worldOffsetY + Math.random() * (GROUND_Y + worldOffsetY - 20),
       r: 1.5 + Math.random() * 2.2,
       vx: -0.3 - Math.random() * 0.6,
       vy: (Math.random() - 0.5) * 0.4,
@@ -938,7 +1230,7 @@ function loadLevel(index) {
   platforms.push({ x: 21755, y: 240, w: 130, h: 18, type: 'plat' });
   platforms.push({ x: 22015, y: 325, w: 120, h: 18, type: 'plat' });
 
-  // Desafios Elevados de Coração de Vida (recuperação de vidas)
+  // Desafios Elevados de Coração de Vida
   cfg.heartIndices.forEach(hIdx => {
     const ch = HEART_CHALLENGES[hIdx];
     ch.plats.forEach(pl => platforms.push({ ...pl }));
@@ -957,28 +1249,24 @@ function loadLevel(index) {
     thorns.push({ x: tx, y: GROUND_Y - 18, w: 48, h: 18 });
   });
 
-  // Cogumelos vermelhos
   for (let i = 0; i < cfg.redCount; i++) {
     const idx = Math.floor(i * RED_POOL.length / cfg.redCount);
     const pt = RED_POOL[idx];
     mushrooms.push({ x: pt.x, y: pt.y, type: 'red', collected: false, hidden: false });
   }
 
-  // Cogumelos roxos
   [2720, 6680, 10610, 15980, 18420].forEach((px, i) => {
     if (index === 4 && i % 2 === 1) return;
     const py = px === 10610 ? 225 : px === 15980 ? 205 : 295;
     mushrooms.push({ x: px, y: py, type: 'purple', collected: false, hidden: false });
   });
 
-  // Cogumelos verdes
   [760, 1420, 2500, 3420, 5460, 6500, 8180, 9320, 11680, 12360, 13680, 15420, 16220, 17900, 18680, 20660].forEach((gx, i) => {
     if (i % 2 === 0 || index >= 2) {
       mushrooms.push({ x: gx, y: GROUND_Y - 26, type: 'green', collected: false, hidden: false });
     }
   });
 
-  // Esconderijos (+15%)
   secrets = [];
   for (let i = 0; i < cfg.secretCount; i++) {
     const sp = SECRET_POOL[i];
@@ -987,7 +1275,6 @@ function loadLevel(index) {
     mushrooms.push({ x: sp.x + 31, y: sp.y + 24, type: 'red', collected: false, hidden: true, secretRef: sec });
   }
 
-  // Cachorros
   const dogZones = [
     [320, 1050, false], [1080, 1540, true], [1760, 2600, true], [2680, 3040, false], [3260, 4050, true],
     [5100, 5600, true], [6400, 6960, true], [7800, 8250, false],
@@ -1005,7 +1292,6 @@ function loadLevel(index) {
     });
   });
 
-  // Chefão
   boss = {
     x: 22050, y: GROUND_Y - 84, w: 52, h: 84,
     hp: cfg.bossHP, maxHp: cfg.bossHP,
@@ -1028,7 +1314,7 @@ function respawnAtCheckpoint(keepInvincible = true) {
   player.vy = 0;
   player.grounded = false;
   player.invincible = keepInvincible ? 90 : 40;
-  cameraX = Math.max(0, Math.min(BOSS_ARENA_X, player.x - canvas.width / 3));
+  cameraX = Math.max(0, Math.min(WORLD_WIDTH - viewW, player.x - viewW * 0.34));
 
   if (bossActive && boss && boss.alive) {
     bossActive = false;
@@ -1111,6 +1397,7 @@ function hurtPlayer(fallPit = false) {
 
   if (lives <= 0) {
     gameState = 'gameover';
+    resetInputState();
     syncMusic();
     bossBarWrap.style.display = 'none';
     SFX.gameover();
@@ -1231,9 +1518,9 @@ function update() {
   for (const ap of ambientParticles) {
     ap.x += ap.vx;
     ap.y += ap.vy + Math.sin(animTick * 0.04 + ap.phase) * 0.25;
-    if (ap.x < -10) ap.x = canvas.width + 10;
-    if (ap.y < 10) ap.y = GROUND_Y - 30;
-    if (ap.y > GROUND_Y - 15) ap.y = 25;
+    if (ap.x < -10) ap.x = viewW + 10;
+    if (ap.y < -worldOffsetY + 10) ap.y = GROUND_Y - 30;
+    if (ap.y > GROUND_Y - 15) ap.y = -worldOffsetY + 25;
   }
 
   for (const p of platforms) {
@@ -1325,7 +1612,8 @@ function update() {
     }
   }
 
-  if (player.y > canvas.height + 35) {
+  // Queda em rio/abismo (independente da altura do canvas em retrato)
+  if (player.y > GROUND_Y + 85) {
     hurtPlayer(true);
     return;
   }
@@ -1335,7 +1623,7 @@ function update() {
   }
 
   for (const cp of checkpoints) {
-    if (cp.active && animTick % 14 === 0 && Math.abs(cp.x - cameraX - canvas.width / 2) < 550) {
+    if (cp.active && animTick % 14 === 0 && Math.abs(cp.x - cameraX - viewW / 2) < viewW) {
       spawnParticles(cp.x, cp.y - 22, '#ffd166', 1, 1.1, -0.06, 2.2);
     }
     if (!cp.active && Math.abs(player.x - cp.x) < 42) {
@@ -1390,7 +1678,7 @@ function update() {
     }
   }
 
-  // Corações de Vida (Recuperação)
+  // Corações de Vida
   for (const h of lifeHearts) {
     if (h.collected) continue;
     const dist = Math.hypot((player.x + player.w / 2) - h.x, (player.y + player.h / 2) - h.y);
@@ -1473,7 +1761,7 @@ function update() {
     if (!pr.active) continue;
     pr.x += pr.vx; pr.vy += 0.23; pr.y += pr.vy;
     pr.angle += Math.sign(pr.vx) * 0.28;
-    if (pr.y > GROUND_Y || pr.x < cameraX - 30 || pr.x > cameraX + canvas.width + 30) {
+    if (pr.y > GROUND_Y || pr.x < cameraX - 180 || pr.x > cameraX + viewW + 180) {
       spawnParticles(pr.x, Math.min(pr.y, GROUND_Y), '#e63946', 5, 2, 0.12, 2.5);
       pr.active = false; continue;
     }
@@ -1501,6 +1789,7 @@ function update() {
         score += 1500;
         spawnParticles(boss.x + boss.w / 2, boss.y + boss.h / 2, '#ffd166', 32, 5.5, 0.08, 5);
         bossBarWrap.style.display = 'none';
+        resetInputState();
         if (currentLevel < LEVELS.length - 1) {
           gameState = 'nextlevel';
           syncMusic();
@@ -1580,7 +1869,7 @@ function update() {
       a.x += a.vx; a.vy += 0.30; a.y += a.vy; a.angle += 0.35; a.life--;
       const dist = Math.hypot((player.x + player.w / 2) - a.x, (player.y + player.h / 2) - a.y);
       if (dist < a.r + 14) { hurtPlayer(false); a.life = 0; }
-      if (a.life <= 0 || a.y > canvas.height + 20) bossAttacks.splice(i, 1);
+      if (a.life <= 0 || a.y > GROUND_Y + 75) bossAttacks.splice(i, 1);
     } else if (a.kind === 'fireball') {
       a.x += a.vx; a.vy += 0.32; a.y += a.vy; a.life--;
       if (animTick % 3 === 0) spawnParticles(a.x, a.y, '#ff5400', 1, 1.2, -0.05, 3);
@@ -1605,11 +1894,19 @@ function update() {
     }
   }
 
-  if (bossActive) {
-    cameraX += (BOSS_ARENA_X - cameraX) * 0.14;
+  // Câmera adaptativa (widescreen fixa a arena; retrato acompanha o jogador dentro da arena)
+  const maxWorldCam = Math.max(0, WORLD_WIDTH - viewW);
+  if (bossActive && boss && boss.alive) {
+    if (viewW >= WORLD_WIDTH - BOSS_ARENA_X) {
+      cameraX += (maxWorldCam - cameraX) * 0.14;
+    } else {
+      const lookBias = boss.x > player.x ? 0.34 : 0.66;
+      const desired = Math.max(BOSS_ARENA_X, Math.min(maxWorldCam, player.x - viewW * lookBias));
+      cameraX += (desired - cameraX) * 0.16;
+    }
   } else {
-    const targetCam = player.x - canvas.width / 3;
-    cameraX = Math.max(0, Math.min(BOSS_ARENA_X, targetCam));
+    const targetCam = Math.max(0, Math.min(maxWorldCam, player.x - viewW * 0.34));
+    cameraX += (targetCam - cameraX) * 0.25;
   }
 
   updateHUD();
@@ -1619,40 +1916,43 @@ function update() {
 function drawForest() {
   const cfg = LEVELS[currentLevel];
 
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+  const skyGrad = ctx.createLinearGradient(0, -worldOffsetY, 0, GROUND_Y);
   skyGrad.addColorStop(0, cfg.skyTop);
   skyGrad.addColorStop(1, cfg.skyBot);
   ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, -worldOffsetY, viewW, GROUND_Y + worldOffsetY + 60);
 
-  const moonX = 680 - (cameraX * 0.008) % 240;
-  const moonY = 82;
+  const moonX = viewW * 0.78 - (cameraX * 0.008) % (viewW * 0.35);
+  const moonY = -worldOffsetY + 95;
   ctx.fillStyle = cfg.moonGlow;
-  ctx.beginPath(); ctx.arc(moonX, moonY, 68, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.arc(moonX, moonY, 44, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(moonX, moonY, 64, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(moonX, moonY, 42, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = cfg.moonColor;
-  ctx.beginPath(); ctx.arc(moonX, moonY, 26, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(moonX, moonY, 24, 0, Math.PI * 2); ctx.fill();
 
-  ctx.fillStyle = 'rgba(255,255,255,0.45)';
-  for (let i = 0; i < 18; i++) {
-    const sx = (i * 97 - cameraX * 0.03) % canvas.width;
-    const sy = 16 + (i * 37) % 105;
-    const tw = 1 + ((animTick + i * 19) % 40 < 20 ? 0.6 : 0);
-    ctx.fillRect(sx < 0 ? sx + canvas.width : sx, sy, tw, tw);
+  ctx.fillStyle = 'rgba(255,255,255,0.48)';
+  const starSpanY = 120 + worldOffsetY;
+  for (let i = 0; i < 24; i++) {
+    const sx = (i * 97 - cameraX * 0.03) % viewW;
+    const sy = -worldOffsetY + 18 + (i * 43) % starSpanY;
+    const tw = 1 + ((animTick + i * 19) % 40 < 20 ? 0.7 : 0);
+    ctx.fillRect(sx < 0 ? sx + viewW : sx, sy, tw, tw);
   }
 
   ctx.fillStyle = cfg.hillFar;
   const hillStart = Math.floor((cameraX * 0.14) / 260) - 1;
-  for (let i = hillStart; i < hillStart + 6; i++) {
+  const hillCount = Math.ceil(viewW / 260) + 3;
+  for (let i = hillStart; i < hillStart + hillCount; i++) {
     const hx = i * 260 - cameraX * 0.14;
     ctx.beginPath();
     ctx.moveTo(hx - 40, GROUND_Y);
-    ctx.quadraticCurveTo(hx + 120, 210 + (i % 2) * 35, hx + 300, GROUND_Y);
+    ctx.quadraticCurveTo(hx + 120, 200 + (i % 2) * 35, hx + 300, GROUND_Y);
     ctx.fill();
   }
 
   const startTree = Math.floor((cameraX * 0.42) / 165) - 1;
-  for (let i = startTree; i < startTree + 8; i++) {
+  const treeCount = Math.ceil(viewW / 165) + 3;
+  for (let i = startTree; i < startTree + treeCount; i++) {
     const tx = i * 165 - cameraX * 0.42;
     const hVar = (Math.abs(i * 37) % 55);
     const trunkTop = 185 + hVar;
@@ -1682,15 +1982,15 @@ function drawForest() {
   mistGrad.addColorStop(0, 'rgba(255,255,255,0)');
   mistGrad.addColorStop(1, 'rgba(200,255,220,0.09)');
   ctx.fillStyle = mistGrad;
-  ctx.fillRect(0, GROUND_Y - 90, canvas.width, 90);
+  ctx.fillRect(0, GROUND_Y - 90, viewW, 90);
 
-  const wGrad = ctx.createLinearGradient(0, GROUND_Y + 12, 0, canvas.height);
+  const wGrad = ctx.createLinearGradient(0, GROUND_Y + 12, 0, GROUND_Y + 60);
   wGrad.addColorStop(0, cfg.waterTop);
   wGrad.addColorStop(1, cfg.waterBot);
   ctx.fillStyle = wGrad;
-  ctx.fillRect(0, GROUND_Y + 14, canvas.width, 60);
+  ctx.fillRect(0, GROUND_Y + 14, viewW, 60);
   ctx.fillStyle = 'rgba(255,255,255,0.28)';
-  for (let wx = 0; wx < canvas.width; wx += 48) {
+  for (let wx = 0; wx < viewW; wx += 48) {
     const wave = Math.sin(animTick * 0.08 + wx * 0.05) * 3;
     ctx.fillRect(wx + ((animTick * 0.6) % 48) - 24, GROUND_Y + 20 + wave, 22, 3);
   }
@@ -1722,7 +2022,7 @@ function drawAmbient() {
 
 function drawArena() {
   const ax = BOSS_ARENA_X + 180 - cameraX;
-  if (ax > canvas.width + 320 || ax + 540 < -120) return;
+  if (ax > viewW + 320 || ax + 540 < -120) return;
   const type = LEVELS[currentLevel].arena;
 
   if (type === 'witch') {
@@ -1810,12 +2110,11 @@ function drawLifeHearts() {
   for (const h of lifeHearts) {
     if (h.collected) continue;
     const x = h.x - cameraX;
-    if (x < -40 || x > canvas.width + 40) continue;
+    if (x < -40 || x > viewW + 40) continue;
     const bob = Math.sin(animTick * 0.09 + h.x * 0.01) * 5;
     const y = h.y + bob;
     const pulse = 1 + Math.sin(animTick * 0.16) * 0.09;
 
-    // Halo brilhante rubi e dourado
     ctx.fillStyle = 'rgba(255, 77, 109, 0.26)';
     ctx.beginPath(); ctx.arc(x, y, 24 * pulse, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(255, 209, 102, 0.22)';
@@ -1825,7 +2124,6 @@ function drawLifeHearts() {
     ctx.translate(x, y);
     ctx.scale(pulse, pulse);
 
-    // Coração desenhado com borda dourada
     ctx.beginPath();
     ctx.moveTo(0, 11);
     ctx.bezierCurveTo(-15, 2, -15, -11, -6, -11);
@@ -1839,7 +2137,6 @@ function drawLifeHearts() {
     ctx.strokeStyle = '#ffd166';
     ctx.stroke();
 
-    // Brilho interno
     ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
     ctx.beginPath();
     ctx.ellipse(-5, -5, 3, 2, -0.5, 0, Math.PI * 2);
@@ -1852,7 +2149,7 @@ function drawLifeHearts() {
 function drawCheckpointsAndGates() {
   for (const cp of checkpoints) {
     const x = cp.x - cameraX;
-    if (x < -50 || x > canvas.width + 50) continue;
+    if (x < -50 || x > viewW + 50) continue;
     ctx.fillStyle = '#6c757d';
     for (let k = -12; k <= 12; k += 8) {
       ctx.beginPath(); ctx.arc(x + k, cp.y - 3, 4.5, 0, Math.PI * 2); ctx.fill();
@@ -1873,25 +2170,15 @@ function drawCheckpointsAndGates() {
   if (ambush && ambush.active) {
     [ambush.x1, ambush.x2 - 14].forEach(gx => {
       const x = gx - cameraX;
-      ctx.fillStyle = '#5c3a21'; ctx.fillRect(x, 120, 14, GROUND_Y - 120);
+      ctx.fillStyle = '#5c3a21'; ctx.fillRect(x, -worldOffsetY, 14, GROUND_Y + worldOffsetY);
       ctx.fillStyle = '#adb5bd';
-      for (let yy = 140; yy < GROUND_Y; yy += 45) ctx.fillRect(x, yy, 14, 5);
+      for (let yy = 120; yy < GROUND_Y; yy += 45) ctx.fillRect(x, yy, 14, 5);
     });
-    const ratio = ambush.progress / ambush.maxProgress;
-    const bw = 240, bx = canvas.width / 2 - bw / 2, by = 68;
-    ctx.fillStyle = 'rgba(0,0,0,0.65)';
-    ctx.fillRect(bx - 4, by - 4, bw + 8, 22);
-    ctx.fillStyle = '#ff9e00';
-    ctx.fillRect(bx, by, bw * ratio, 14);
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-    ctx.strokeRect(bx, by, bw, 14);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Courier New'; ctx.textAlign = 'center';
-    ctx.fillText('EMBOSCADA — RESISTINDO À MATILHA', canvas.width / 2, by - 8);
   }
 
   if (runeItem && !runeItem.collected) {
     const rx = runeItem.x - cameraX;
-    if (rx > -40 && rx < canvas.width + 40) {
+    if (rx > -40 && rx < viewW + 40) {
       const bob = Math.sin(animTick * 0.09) * 5;
       ctx.fillStyle = 'rgba(255, 209, 102, 0.25)';
       ctx.beginPath(); ctx.arc(rx, runeItem.y + bob, 24, 0, Math.PI * 2); ctx.fill();
@@ -1907,7 +2194,7 @@ function drawCheckpointsAndGates() {
 
   if (runeGate && !runeGate.open) {
     const gx = runeGate.x - cameraX;
-    if (gx > -40 && gx < canvas.width + 40) {
+    if (gx > -40 && gx < viewW + 40) {
       ctx.fillStyle = '#495057'; ctx.fillRect(gx, runeGate.y, runeGate.w, runeGate.h);
       ctx.strokeStyle = '#212529'; ctx.lineWidth = 2; ctx.strokeRect(gx, runeGate.y, runeGate.w, runeGate.h);
       ctx.fillStyle = '#ffd166';
@@ -1919,9 +2206,9 @@ function drawCheckpointsAndGates() {
   if (bossActive && boss && boss.alive) {
     const bx = BOSS_ARENA_X - cameraX;
     ctx.fillStyle = 'rgba(230, 57, 70, 0.45)';
-    ctx.fillRect(bx, 0, 10, GROUND_Y);
+    ctx.fillRect(bx, -worldOffsetY, 10, GROUND_Y + worldOffsetY);
     ctx.fillStyle = 'rgba(255, 209, 102, 0.8)';
-    ctx.fillRect(bx + 3, 0, 3, GROUND_Y);
+    ctx.fillRect(bx + 3, -worldOffsetY, 3, GROUND_Y + worldOffsetY);
   }
 }
 
@@ -1929,7 +2216,7 @@ function drawSecrets() {
   const pulse = (Math.sin(animTick * 0.1) + 1) * 0.5;
   for (const s of secrets) {
     const x = s.x - cameraX;
-    if (x + s.w < -25 || x > canvas.width + 25) continue;
+    if (x + s.w < -25 || x > viewW + 25) continue;
     ctx.save();
     ctx.globalAlpha = s.revealed ? 0.22 : 0.98;
     ctx.fillStyle = '#0f3d23';
@@ -2041,7 +2328,7 @@ function drawGnome() {
 
 function drawDog(d) {
   const x = d.x - cameraX;
-  if (x + d.w < -25 || x > canvas.width + 25) return;
+  if (x + d.w < -25 || x > viewW + 25) return;
   const dir = d.vx >= 0 ? 1 : -1;
   const leg = Math.sin(d.runPhase) * 4.5;
   const bounce = Math.abs(Math.cos(d.runPhase)) * 1.8;
@@ -2091,7 +2378,7 @@ function drawDog(d) {
 function drawBoss() {
   if (!boss || !boss.alive) return;
   const x = boss.x - cameraX, y = boss.y;
-  if (x + boss.w < -60 || x > canvas.width + 60) return;
+  if (x + boss.w < -60 || x > viewW + 60) return;
   const flash = boss.hitFlash > 0;
   const bob = Math.sin(animTick * 0.14) * 2;
 
@@ -2183,12 +2470,13 @@ function drawBossAttacks() {
     } else if (a.kind === 'sky_lightning') {
       if (a.telegraph > 0) {
         ctx.fillStyle = `rgba(255, 234, 0, ${0.15 + (a.telegraph % 8) * 0.04})`;
-        ctx.fillRect(x - a.w / 2, 0, a.w, GROUND_Y);
+        ctx.fillRect(x - a.w / 2, -worldOffsetY, a.w, GROUND_Y + worldOffsetY);
       } else {
-        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(x - a.w / 2, 0, a.w, GROUND_Y);
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.fillRect(x - a.w / 2, -worldOffsetY, a.w, GROUND_Y + worldOffsetY);
         ctx.strokeStyle = '#ffea00'; ctx.lineWidth = 5;
         ctx.beginPath();
-        for (let yy = 0; yy < GROUND_Y; yy += 35) ctx.lineTo(x + (yy % 70 === 0 ? -12 : 12), yy);
+        for (let yy = -worldOffsetY; yy < GROUND_Y; yy += 35) ctx.lineTo(x + (Math.abs(Math.floor(yy)) % 70 < 35 ? -12 : 12), yy);
         ctx.stroke();
       }
     } else if (a.kind === 'axe') {
@@ -2225,14 +2513,14 @@ function drawTerrain() {
   for (const p of platforms) {
     if (p.type === 'fragile' && p.broken) continue;
     let x = p.x - cameraX;
-    if (x + p.w < -15 || x > canvas.width + 15) continue;
+    if (x + p.w < -15 || x > viewW + 15) continue;
     if (p.type === 'fragile' && p.shake > 0) x += (Math.random() - 0.5) * 6;
 
     if (p.type === 'ground') {
       ctx.fillStyle = cfg.ground; ctx.fillRect(x, p.y, p.w, p.h);
       ctx.fillStyle = cfg.groundDark; ctx.fillRect(x, p.y + 16, p.w, 6);
       const startRock = Math.max(p.x, Math.floor(cameraX / 90) * 90);
-      const endRock = Math.min(p.x + p.w - 20, cameraX + canvas.width + 40);
+      const endRock = Math.min(p.x + p.w - 20, cameraX + viewW + 40);
       ctx.fillStyle = 'rgba(0,0,0,0.22)';
       for (let rx = startRock; rx < endRock; rx += 90) {
         const sx = rx - cameraX;
@@ -2285,11 +2573,58 @@ function drawParticles() {
   }
 }
 
+function drawScreenOverlays() {
+  // Barra visual da Emboscada (sempre centralizada na tela)
+  if (ambush && ambush.active) {
+    const ratio = ambush.progress / ambush.maxProgress;
+    const bw = Math.min(240, viewW - 40);
+    const bx = viewW / 2 - bw / 2;
+    const by = 82;
+    ctx.fillStyle = 'rgba(0,0,0,0.68)';
+    ctx.fillRect(bx - 4, by - 4, bw + 8, 22);
+    ctx.fillStyle = '#ff9e00';
+    ctx.fillRect(bx, by, bw * ratio, 14);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.strokeRect(bx, by, bw, 14);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Courier New'; ctx.textAlign = 'center';
+    ctx.fillText('EMBOSCADA — RESISTINDO À MATILHA', viewW / 2, by - 8);
+  }
+
+  // Indicador lateral do Chefão quando fora da tela (útil no celular vertical)
+  if (bossActive && boss && boss.alive) {
+    const bx = boss.x - cameraX;
+    const warn = boss.telegraph > 0;
+    const badgeColor = warn ? '#ffd166' : 'rgba(230, 57, 70, 0.9)';
+    const textColor = warn ? '#111' : '#fff';
+    const iy = viewH - 125;
+
+    if (bx > viewW - 8) {
+      ctx.fillStyle = badgeColor;
+      ctx.fillRect(viewW - 58, iy - 16, 52, 28);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.strokeRect(viewW - 58, iy - 16, 52, 28);
+      ctx.fillStyle = textColor; ctx.font = 'bold 13px Courier New'; ctx.textAlign = 'center';
+      ctx.fillText(warn ? '⚠️ ➔' : '⚔️ ➔', viewW - 32, iy + 3);
+    } else if (bx + boss.w < 8) {
+      ctx.fillStyle = badgeColor;
+      ctx.fillRect(6, iy - 16, 52, 28);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.strokeRect(6, iy - 16, 52, 28);
+      ctx.fillStyle = textColor; ctx.font = 'bold 13px Courier New'; ctx.textAlign = 'center';
+      ctx.fillText(warn ? '⬅ ⚠️' : '⬅ ⚔️', 32, iy + 3);
+    }
+  }
+}
+
 function draw() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, viewW, viewH);
+
   ctx.save();
   if (screenShake > 0) {
     ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
   }
+  ctx.translate(0, worldOffsetY);
 
   drawForest();
   drawAmbient();
@@ -2299,7 +2634,7 @@ function draw() {
 
   for (const t of thorns) {
     const x = t.x - cameraX;
-    if (x + t.w < 0 || x > canvas.width) continue;
+    if (x + t.w < 0 || x > viewW) continue;
     for (let k = 0; k < 3; k++) {
       ctx.fillStyle = '#4a151b';
       ctx.beginPath();
@@ -2320,7 +2655,7 @@ function draw() {
     if (m.collected) continue;
     if (m.hidden && m.secretRef && !m.secretRef.revealed) continue;
     const x = m.x - cameraX;
-    if (x >= -25 && x <= canvas.width + 25) {
+    if (x >= -25 && x <= viewW + 25) {
       const floatY = Math.sin(animTick * 0.08 + m.x * 0.02) * 2;
       drawMushroom(x, m.y + floatY, m.type);
     }
@@ -2340,6 +2675,9 @@ function draw() {
   drawParticles();
 
   ctx.restore();
+
+  // Elementos fixos da tela (fora do offset vertical)
+  drawScreenOverlays();
 }
 
 function loop() {
@@ -2371,6 +2709,7 @@ btnRetryStage.addEventListener('click', () => {
   syncMusic();
 });
 
+resizeCanvas();
 loadLevel(0);
 loop();
 </script>
