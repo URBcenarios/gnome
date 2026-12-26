@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d1611">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Gnomo na Floresta do Folclore</title>
+<title>Gnomo na Floresta</title>
 <style>
   * {
     box-sizing: border-box;
@@ -26,6 +26,7 @@
     background: radial-gradient(circle at top, #18261e 0%, #090e0b 100%);
     color: #fff;
     font-family: 'Courier New', Courier, monospace;
+    touch-action: none;
   }
 
   body {
@@ -65,28 +66,36 @@
     touch-action: none;
   }
 
-  /* ================= HUD ================= */
-  #hud {
+  /* ================= TOPO (HUD EMPILHADO) ================= */
+  #top-ui {
     position: absolute;
-    top: 8px;
+    top: 6px;
     left: 8px;
     right: 8px;
     display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  #hud {
+    display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 6px;
-    font-size: clamp(10px, 2.6vw, 14px);
+    flex-wrap: wrap;
+    gap: 5px;
+    font-size: clamp(10px, 2.5vw, 14px);
     font-weight: bold;
     text-shadow: 2px 2px 0 #000;
-    z-index: 5;
-    pointer-events: none;
   }
 
   .hud-group {
     display: flex;
-    gap: 8px;
+    gap: 7px;
     align-items: center;
-    background: rgba(12, 19, 15, 0.74);
+    background: rgba(12, 19, 15, 0.75);
     border: 1px solid rgba(255, 232, 182, 0.28);
     padding: 4px 8px;
     border-radius: 8px;
@@ -102,7 +111,7 @@
 
   .hud-btn {
     pointer-events: auto;
-    background: rgba(12, 19, 15, 0.8);
+    background: rgba(12, 19, 15, 0.82);
     border: 1px solid rgba(255, 232, 182, 0.55);
     color: #fff;
     border-radius: 8px;
@@ -118,17 +127,12 @@
   .hud-btn.muted { opacity: 0.45; }
 
   #progress-wrap {
-    position: absolute;
-    top: 38px;
-    left: 10px;
-    right: 10px;
+    width: 100%;
     height: 5px;
     background: rgba(0,0,0,0.52);
     border: 1px solid rgba(255,255,255,0.16);
     border-radius: 4px;
     overflow: hidden;
-    pointer-events: none;
-    z-index: 4;
   }
 
   #progress-fill {
@@ -139,53 +143,32 @@
 
   #power-badge { color: #e0aaff; display: none; }
   #rune-badge { color: #ffd166; display: none; }
-
-  #toast {
-    position: absolute;
-    top: 50px;
-    left: 50%;
-    transform: translateX(-50%);
-    max-width: 92%;
-    background: linear-gradient(180deg, #ffd166, #f4a261);
-    color: #1b150e;
-    border: 2px solid #fff;
-    padding: 5px 12px;
-    border-radius: 18px;
-    font-size: clamp(10px, 2.8vw, 12px);
-    font-weight: bold;
-    opacity: 0;
-    transition: opacity 0.25s;
-    pointer-events: none;
-    z-index: 7;
-    text-align: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  #gold-badge {
+    color: #ffea00;
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.85), 2px 2px 0 #000;
+    display: none;
   }
 
   #boss-bar-wrap {
-    position: absolute;
-    top: 50px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(86%, 460px);
+    align-self: center;
+    width: min(90%, 460px);
     display: none;
     flex-direction: column;
     align-items: center;
-    pointer-events: none;
-    z-index: 6;
   }
 
   #boss-name {
-    font-size: clamp(10px, 2.6vw, 13px);
+    font-size: clamp(10px, 2.5vw, 13px);
     font-weight: bold;
     text-shadow: 2px 2px 0 #000;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
     color: #ffd166;
     text-align: center;
   }
 
   #boss-bar-bg {
     width: 100%;
-    height: 13px;
+    height: 12px;
     background: #1b171c;
     border: 2px solid #f8f9fa;
     border-radius: 8px;
@@ -200,6 +183,22 @@
     transition: width 0.15s;
   }
 
+  #toast {
+    align-self: center;
+    max-width: 94%;
+    background: linear-gradient(180deg, #ffd166, #f4a261);
+    color: #1b150e;
+    border: 2px solid #fff;
+    padding: 4px 12px;
+    border-radius: 18px;
+    font-size: clamp(10px, 2.7vw, 12px);
+    font-weight: bold;
+    opacity: 0;
+    transition: opacity 0.25s;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+
   /* ================= OVERLAY ================= */
   #overlay {
     position: absolute;
@@ -212,24 +211,25 @@
     text-align: center;
     padding: 18px;
     overflow-y: auto;
+    touch-action: auto;
     z-index: 10;
   }
 
   #overlay.hidden { display: none; }
 
   #overlay h1 {
-    font-size: clamp(19px, 5vw, 32px);
+    font-size: clamp(18px, 4.8vw, 31px);
     color: #ffd166;
     text-shadow: 3px 3px 0 #000, 0 0 18px rgba(255, 209, 102, 0.35);
     margin-bottom: 10px;
   }
 
   #overlay p {
-    font-size: clamp(11px, 3vw, 14px);
+    font-size: clamp(11px, 2.9vw, 14px);
     line-height: 1.5;
     margin-bottom: 18px;
     color: #e9ecef;
-    max-width: 600px;
+    max-width: 610px;
   }
 
   .overlay-actions {
@@ -241,7 +241,7 @@
 
   .btn-start {
     padding: 12px 24px;
-    font-size: clamp(13px, 3.5vw, 15px);
+    font-size: clamp(13px, 3.4vw, 15px);
     font-family: inherit;
     font-weight: bold;
     background: linear-gradient(180deg, #e63946, #b51724);
@@ -276,10 +276,10 @@
     display: flex;
     gap: 14px;
     align-items: center;
-    padding: 6px;
+    padding: 8px;
     border-radius: 44px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 232, 182, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 232, 182, 0.18);
     touch-action: none;
   }
 
@@ -291,11 +291,11 @@
   }
 
   .ctrl-btn {
-    width: 64px;
-    height: 64px;
+    width: 66px;
+    height: 66px;
     border-radius: 50%;
-    background: linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.08));
-    border: 2.5px solid rgba(255, 232, 182, 0.6);
+    background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.08));
+    border: 2.5px solid rgba(255, 232, 182, 0.65);
     color: #fff;
     font-size: 24px;
     font-weight: bold;
@@ -306,47 +306,50 @@
     cursor: pointer;
     touch-action: none;
     box-shadow: 0 5px 0 rgba(0, 0, 0, 0.5), inset 0 2px 3px rgba(255,255,255,0.22);
-    transition: transform 0.06s, background 0.06s;
+    transition: transform 0.05s, background 0.05s;
   }
+
+  .ctrl-btn * { pointer-events: none; }
 
   .ctrl-btn small {
     font-size: 9px;
     letter-spacing: 0.5px;
     margin-top: 1px;
-    opacity: 0.9;
+    opacity: 0.92;
   }
 
-  .ctrl-btn.pressed,
-  .ctrl-btn:active {
-    transform: translateY(3px) scale(0.95);
+  .ctrl-btn.pressed {
+    transform: translateY(3px) scale(0.94);
     box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
-    background: rgba(255, 232, 182, 0.38);
+    background: rgba(255, 232, 182, 0.45);
   }
 
   .ctrl-throw {
     width: 68px;
     height: 68px;
-    background: linear-gradient(180deg, rgba(230, 57, 70, 0.9), rgba(157, 2, 8, 0.9));
+    background: linear-gradient(180deg, rgba(230, 57, 70, 0.92), rgba(157, 2, 8, 0.92));
     border-color: #ffd166;
     font-size: 22px;
   }
 
-  .ctrl-throw.pressed {
-    background: #ff4d6d;
+  .ctrl-throw.gold-ready {
+    background: linear-gradient(180deg, #ffea00, #e85d04);
+    border-color: #fff;
+    box-shadow: 0 5px 0 #7f2b00, 0 0 18px rgba(255, 215, 0, 0.75);
   }
+
+  .ctrl-throw.pressed { background: #ff4d6d; }
 
   .ctrl-jump {
     width: 78px;
     height: 78px;
     margin-bottom: 10px;
-    background: linear-gradient(180deg, rgba(64, 145, 108, 0.92), rgba(27, 67, 50, 0.95));
+    background: linear-gradient(180deg, rgba(64, 145, 108, 0.94), rgba(27, 67, 50, 0.96));
     border-color: #95d5b2;
     font-size: 24px;
   }
 
-  .ctrl-jump.pressed {
-    background: #52b788;
-  }
+  .ctrl-jump.pressed { background: #52b788; }
 
   /* ================= MODO VERTICAL (CELULAR RETRATO) ================= */
   @media (orientation: portrait), (max-width: 768px) {
@@ -373,79 +376,45 @@
     #mobile-controls {
       flex: 0 0 auto;
       background: linear-gradient(180deg, #16211b 0%, #0b110d 100%);
-      padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
-      min-height: 148px;
+      padding: 14px 16px calc(24px + env(safe-area-inset-bottom));
+      min-height: 156px;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
     }
 
-    #hud {
-      flex-wrap: wrap;
-      row-gap: 4px;
-    }
-
-    .hud-group {
-      padding: 3px 7px;
-      gap: 6px;
-    }
-
-    #progress-wrap {
-      top: 40px;
-    }
-
-    #boss-bar-wrap, #toast {
-      top: 52px;
-    }
+    .hud-group { padding: 3px 7px; gap: 6px; }
   }
 
-  /* Celulares muito estreitos (ex: 360px) */
   @media (max-width: 400px) and (orientation: portrait) {
     .ctrl-btn { width: 58px; height: 58px; font-size: 22px; }
     .ctrl-throw { width: 62px; height: 62px; }
     .ctrl-jump { width: 72px; height: 72px; }
     #dpad-zone, .action-zone { gap: 10px; }
-    #mobile-controls { padding: 12px 10px calc(14px + env(safe-area-inset-bottom)); min-height: 132px; }
+    #mobile-controls { padding: 12px 10px calc(22px + env(safe-area-inset-bottom)); min-height: 140px; }
     #hud { font-size: 10px; }
   }
 
-  /* Celular na horizontal (paisagem baixa): controles flutuantes nas bordas */
+  /* Celular na horizontal */
   @media (max-height: 520px) and (orientation: landscape) {
-    #app-shell {
-      max-width: 100%;
-      height: 100%;
-      padding: 0;
-      gap: 0;
-    }
-    #game-wrapper {
-      flex: 1 1 auto;
-      width: 100%;
-      height: 100%;
-      aspect-ratio: auto;
-      border: none;
-      border-radius: 0;
-    }
+    #app-shell { max-width: 100%; height: 100%; padding: 0; gap: 0; }
+    #game-wrapper { flex: 1 1 auto; width: 100%; height: 100%; aspect-ratio: auto; border: none; border-radius: 0; }
     #mobile-controls {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 4px;
+      left: 0; right: 0; bottom: 8px;
       padding: 6px 14px;
       background: transparent;
       min-height: 0;
       pointer-events: none;
       z-index: 8;
     }
-    #dpad-zone, .action-zone { pointer-events: auto; opacity: 0.78; }
+    #dpad-zone, .action-zone { pointer-events: auto; opacity: 0.8; }
     .ctrl-btn { width: 54px; height: 54px; font-size: 20px; }
     .ctrl-throw { width: 58px; height: 58px; }
     .ctrl-jump { width: 66px; height: 66px; margin-bottom: 4px; }
   }
 
-  /* Desktop grande */
+  /* Desktop */
   @media (min-width: 900px) and (min-height: 560px) {
-    #mobile-controls {
-      opacity: 0.55;
-      padding: 4px 12px;
-    }
+    #mobile-controls { opacity: 0.55; padding: 4px 12px; }
     #mobile-controls:hover { opacity: 0.95; }
     .ctrl-btn { width: 54px; height: 54px; font-size: 20px; }
     .ctrl-throw { width: 58px; height: 58px; }
@@ -457,44 +426,47 @@
 
 <div id="app-shell">
   <div id="game-wrapper">
-    <div id="hud">
-      <div class="hud-group">
-        <span>F<span id="level-num">1</span>/5</span>
-        <span>PTS <span id="score">0</span></span>
-        <span id="power-badge">⚡</span>
-        <span id="rune-badge">🔑</span>
+    <div id="top-ui">
+      <div id="hud">
+        <div class="hud-group">
+          <span>F<span id="level-num">1</span>/5</span>
+          <span>PTS <span id="score">0</span></span>
+          <span id="power-badge">⚡</span>
+          <span id="rune-badge">🔑</span>
+        </div>
+        <div class="hud-group">
+          <span>🍄<span id="ammo">0</span></span>
+          <span id="gold-badge">🌟<span id="gold-ammo">0</span></span>
+          <span>🔍<span id="secrets-hud">0/0</span></span>
+          <span>❤️<span id="lives">5</span></span>
+        </div>
+        <div class="hud-btns">
+          <button type="button" class="hud-btn" id="btn-pause" title="Pausar (P)">⏸</button>
+          <button type="button" class="hud-btn" id="btn-music" title="Música">🎵</button>
+          <button type="button" class="hud-btn" id="btn-sound" title="Efeitos">🔊</button>
+        </div>
       </div>
-      <div class="hud-group">
-        <span>🍄<span id="ammo">0</span></span>
-        <span>🔍<span id="secrets-hud">0/0</span></span>
-        <span>❤️<span id="lives">5</span></span>
-      </div>
-      <div class="hud-btns">
-        <button class="hud-btn" id="btn-pause" title="Pausar (P)">⏸</button>
-        <button class="hud-btn" id="btn-music" title="Música">🎵</button>
-        <button class="hud-btn" id="btn-sound" title="Efeitos">🔊</button>
-      </div>
-    </div>
 
-    <div id="progress-wrap"><div id="progress-fill"></div></div>
-    <div id="toast">✨ AVISO</div>
+      <div id="progress-wrap"><div id="progress-fill"></div></div>
 
-    <div id="boss-bar-wrap">
-      <div id="boss-name">CHEFÃO</div>
-      <div id="boss-bar-bg"><div id="boss-bar-fill"></div></div>
+      <div id="boss-bar-wrap">
+        <div id="boss-name">CHEFÃO</div>
+        <div id="boss-bar-bg"><div id="boss-bar-fill"></div></div>
+      </div>
+
+      <div id="toast">✨ AVISO</div>
     </div>
 
     <div id="overlay">
-      <h1 id="overlay-title">GNOMO NA FLORESTA DO FOLCLORE</h1>
+      <h1 id="overlay-title">GNOMO NA FLORESTA</h1>
       <p id="overlay-msg">
-        Explore a floresta misteriosa! Colha os cogumelos mágicos, mas cuidado! nem todos são seguros.<br>
-        Fuja dos cachorros até encontrar o chefão!<br>
-        Joque, Sinta-se a vontade para explorar! e sugerir, argumento Tmlanzi, programdo por IA<br>
-        <b>No celular:</b> use os botões abaixo • <b>No PC:</b> Setas/WASD, Espaço e F/X
+        Explore 5 fases longas, fogueiras de checkpoint, emboscadas e portões rúnicos.<br>
+        Fuja dos cachorros, procure moitas brilhantes, suba nas torres por <b>❤️ Vidas</b> e descubra o <b>🌟 Cogumelo Dourado</b>.<br>
+        <b>Celular:</b> botões abaixo • <b>PC:</b> Setas/WASD, Espaço e F/X
       </p>
       <div class="overlay-actions">
-        <button class="btn-start" id="btn-play">COMEÇAR AVENTURA</button>
-        <button class="btn-start btn-secondary" id="btn-retry-stage">REINICIAR FASE</button>
+        <button type="button" class="btn-start" id="btn-play">COMEÇAR AVENTURA</button>
+        <button type="button" class="btn-start btn-secondary" id="btn-retry-stage">REINICIAR FASE</button>
       </div>
     </div>
 
@@ -503,16 +475,16 @@
 
   <div id="mobile-controls">
     <div id="dpad-zone">
-      <button class="ctrl-btn" id="btn-left" aria-label="Esquerda">◀</button>
-      <button class="ctrl-btn" id="btn-right" aria-label="Direita">▶</button>
+      <div class="ctrl-btn" id="btn-left" role="button" aria-label="Esquerda"><span>◀</span></div>
+      <div class="ctrl-btn" id="btn-right" role="button" aria-label="Direita"><span>▶</span></div>
     </div>
     <div class="action-zone">
-      <button class="ctrl-btn ctrl-throw" id="btn-throw" aria-label="Arremessar Cogumelo">
-        <span>🍄</span><small>ATACAR</small>
-      </button>
-      <button class="ctrl-btn ctrl-jump" id="btn-jump" aria-label="Pular">
+      <div class="ctrl-btn ctrl-throw" id="btn-throw" role="button" aria-label="Arremessar Cogumelo">
+        <span id="throw-icon">🍄</span><small id="throw-label">ATACAR</small>
+      </div>
+      <div class="ctrl-btn ctrl-jump" id="btn-jump" role="button" aria-label="Pular">
         <span>▲</span><small>PULAR</small>
-      </button>
+      </div>
     </div>
   </div>
 </div>
@@ -525,6 +497,8 @@ const ctx = canvas.getContext('2d');
 const levelEl = document.getElementById('level-num');
 const scoreEl = document.getElementById('score');
 const ammoEl = document.getElementById('ammo');
+const goldBadge = document.getElementById('gold-badge');
+const goldAmmoEl = document.getElementById('gold-ammo');
 const secretsHudEl = document.getElementById('secrets-hud');
 const livesEl = document.getElementById('lives');
 const powerBadge = document.getElementById('power-badge');
@@ -537,6 +511,8 @@ const bossBarFill = document.getElementById('boss-bar-fill');
 const btnSound = document.getElementById('btn-sound');
 const btnMusic = document.getElementById('btn-music');
 const btnPause = document.getElementById('btn-pause');
+const throwIcon = document.getElementById('throw-icon');
+const throwLabel = document.getElementById('throw-label');
 
 const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
@@ -544,7 +520,13 @@ const overlayMsg = document.getElementById('overlay-msg');
 const btnPlay = document.getElementById('btn-play');
 const btnRetryStage = document.getElementById('btn-retry-stage');
 
-// ================= VIEWPORT RESPONSIVO (RETRATO & PAISAGEM) =================
+const mobileControls = document.getElementById('mobile-controls');
+const btnLeft = document.getElementById('btn-left');
+const btnRight = document.getElementById('btn-right');
+const btnJump = document.getElementById('btn-jump');
+const btnThrow = document.getElementById('btn-throw');
+
+// ================= VIEWPORT RESPONSIVO =================
 let viewW = 840;
 let viewH = 472;
 let worldOffsetY = 0;
@@ -556,11 +538,9 @@ function resizeCanvas() {
   const aspect = rect.width / rect.height;
 
   if (aspect < 1.15) {
-    // Celular na vertical (retrato): mantém largura jogável confortável e expande o céu
     viewW = 470;
     viewH = Math.max(472, Math.round(viewW / aspect));
   } else {
-    // Paisagem / Desktop
     viewH = 472;
     viewW = Math.min(1040, Math.max(600, Math.round(viewH * aspect)));
   }
@@ -573,61 +553,73 @@ function resizeCanvas() {
 }
 
 window.addEventListener('resize', resizeCanvas);
-window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 150));
 
-// ================= AUDIO RETRÔ & TRILHA SONORA (Web Audio API) =================
+// ================= AUDIO RETRÔ & TRILHA SONORA (MODO SEGURO) =================
 let audioCtx = null;
 let musicGain = null;
 let soundEnabled = true;
 let musicEnabled = true;
 
 function initAudio() {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    musicGain = audioCtx.createGain();
-    musicGain.gain.value = musicEnabled ? 0.85 : 0;
-    musicGain.connect(audioCtx.destination);
-  }
-  if (audioCtx.state === 'suspended') audioCtx.resume();
+  try {
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return;
+    if (!audioCtx) {
+      audioCtx = new AudioCtor();
+      musicGain = audioCtx.createGain();
+      musicGain.gain.value = musicEnabled ? 0.85 : 0;
+      musicGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+  } catch (_) {}
 }
 
 function playTone(freq, endFreq, duration, type = 'square', gainVal = 0.08) {
   if (!soundEnabled) return;
   initAudio();
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-  if (endFreq !== null) {
-    osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), audioCtx.currentTime + duration);
-  }
-  gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + duration);
+  if (!audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    if (endFreq !== null) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), audioCtx.currentTime + duration);
+    }
+    gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (_) {}
 }
 
 function playNoise(duration, filterFreq = 800, gainVal = 0.08) {
   if (!soundEnabled) return;
   initAudio();
-  const bufSize = Math.floor(audioCtx.sampleRate * duration);
-  const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
-  const src = audioCtx.createBufferSource();
-  src.buffer = buffer;
-  const filter = audioCtx.createBiquadFilter();
-  filter.type = 'bandpass';
-  filter.frequency.value = filterFreq;
-  const gain = audioCtx.createGain();
-  gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-  src.connect(filter);
-  filter.connect(gain);
-  gain.connect(audioCtx.destination);
-  src.start();
+  if (!audioCtx) return;
+  try {
+    const bufSize = Math.floor(audioCtx.sampleRate * duration);
+    const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+    const src = audioCtx.createBufferSource();
+    src.buffer = buffer;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = filterFreq;
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    src.start();
+  } catch (_) {}
 }
 
 const SFX = {
@@ -635,6 +627,13 @@ const SFX = {
   red: () => { playTone(520, 880, 0.07, 'triangle', 0.09); setTimeout(() => playTone(880, 1080, 0.09, 'triangle', 0.08), 55); },
   purple: () => { playTone(380, 760, 0.12, 'sine', 0.1); setTimeout(() => playTone(760, 1280, 0.22, 'sine', 0.09), 90); },
   green: () => playTone(210, 85, 0.28, 'sawtooth', 0.09),
+  gold: () => [587, 740, 880, 1175, 1480].forEach((f, i) => setTimeout(() => playTone(f, f * 1.04, 0.16, 'triangle', 0.105), i * 60)),
+  goldThrow: () => { playTone(680, 260, 0.18, 'sawtooth', 0.09); playNoise(0.15, 1600, 0.07); },
+  goldHit: () => {
+    playNoise(0.28, 900, 0.12);
+    playTone(140, 520, 0.22, 'sawtooth', 0.11);
+    setTimeout(() => playTone(520, 960, 0.2, 'square', 0.085), 90);
+  },
   life: () => [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => setTimeout(() => playTone(f, f * 1.03, 0.13, 'sine', 0.095), i * 55)),
   secret: () => [440, 554, 659, 880].forEach((f, i) => setTimeout(() => playTone(f, f * 1.04, 0.1, 'triangle', 0.085), i * 65)),
   checkpoint: () => [392, 523, 659].forEach((f, i) => setTimeout(() => playTone(f, f, 0.11, 'sine', 0.08), i * 80)),
@@ -714,62 +713,65 @@ const MusicEngine = {
 
   playVoice(freq, duration, type, vol, cutoff = 1800, attack = 0.015) {
     if (!audioCtx || !musicGain || !musicEnabled || !freq) return;
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const filter = audioCtx.createBiquadFilter();
-    const gain = audioCtx.createGain();
-
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(cutoff, now);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(vol, now + attack);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(musicGain);
-    osc.start(now);
-    osc.stop(now + duration + 0.02);
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(cutoff, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(musicGain);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    } catch (_) {}
   },
 
   playKick() {
     if (!audioCtx || !musicGain || !musicEnabled) return;
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(145, now);
-    osc.frequency.exponentialRampToValueAtTime(38, now + 0.12);
-    gain.gain.setValueAtTime(0.22, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
-    osc.connect(gain);
-    gain.connect(musicGain);
-    osc.start(now);
-    osc.stop(now + 0.14);
+    try {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(145, now);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.12);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+      osc.connect(gain);
+      gain.connect(musicGain);
+      osc.start(now);
+      osc.stop(now + 0.14);
+    } catch (_) {}
   },
 
   playSnare(isHat = false) {
     if (!audioCtx || !musicGain || !musicEnabled) return;
     const buf = this.getNoiseBuffer();
     if (!buf) return;
-    const now = audioCtx.currentTime;
-    const src = audioCtx.createBufferSource();
-    src.buffer = buf;
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = isHat ? 'highpass' : 'bandpass';
-    filter.frequency.setValueAtTime(isHat ? 5500 : 1400, now);
-    const gain = audioCtx.createGain();
-    const dur = isHat ? 0.045 : 0.1;
-    gain.gain.setValueAtTime(isHat ? 0.035 : 0.095, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(musicGain);
-    src.start(now);
-    src.stop(now + dur + 0.01);
+    try {
+      const now = audioCtx.currentTime;
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = isHat ? 'highpass' : 'bandpass';
+      filter.frequency.setValueAtTime(isHat ? 5500 : 1400, now);
+      const gain = audioCtx.createGain();
+      const dur = isHat ? 0.045 : 0.1;
+      gain.gain.setValueAtTime(isHat ? 0.035 : 0.095, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(musicGain);
+      src.start(now);
+      src.stop(now + dur + 0.01);
+    } catch (_) {}
   },
 
   tick() {
@@ -847,13 +849,16 @@ const FRICTION = 0.80;
 const GROUND_Y = 420;
 const WORLD_WIDTH = 22240;
 const BOSS_ARENA_X = 21400;
+const DEFAULT_LIVES = 5;
 const MAX_LIVES = 7;
+const GOLD_SHOT_DAMAGE = 4;
 
-let gameState = 'menu';
+let gameState = 'menu'; // menu, playing, paused, boss_retry, nextlevel, gameover, win
 let currentLevel = 0;
 let score = 0;
 let ammo = 0;
-let lives = 5;
+let goldAmmo = 0;
+let lives = DEFAULT_LIVES;
 let cameraX = 0;
 let throwCooldown = 0;
 let toastTimer = 0;
@@ -863,23 +868,101 @@ let animTick = 0;
 let checkpoint = { x: 80, y: 340 };
 let hasRune = false;
 let bossActive = false;
+let bossRetriesLeft = 1;
 let bossStartAmmo = 0;
+let bossStartGoldAmmo = 0;
 
+// ================= CONTROLES UNIFICADOS (MULTI-TOUCH + MOUSE + TECLADO) =================
+const kbKeys = { left: false, right: false, jump: false };
+const touchKeys = { left: false, right: false, jump: false, throwHeld: false };
+const mouseKeys = { left: false, right: false, jump: false };
 const keys = { left: false, right: false, jump: false };
+let lastTouchTime = 0;
+
+function syncKeys() {
+  keys.left = kbKeys.left || touchKeys.left || mouseKeys.left;
+  keys.right = kbKeys.right || touchKeys.right || mouseKeys.right;
+  keys.jump = kbKeys.jump || touchKeys.jump || mouseKeys.jump;
+  btnLeft.classList.toggle('pressed', keys.left);
+  btnRight.classList.toggle('pressed', keys.right);
+  btnJump.classList.toggle('pressed', keys.jump);
+  btnThrow.classList.toggle('pressed', touchKeys.throwHeld);
+}
 
 function resetInputState() {
-  keys.left = false;
-  keys.right = false;
-  keys.jump = false;
-  btnLeft.classList.remove('pressed');
-  btnRight.classList.remove('pressed');
-  btnJump.classList.remove('pressed');
-  btnThrow.classList.remove('pressed');
-  dpadPointerId = null;
-  jumpPointerId = null;
+  kbKeys.left = kbKeys.right = kbKeys.jump = false;
+  touchKeys.left = touchKeys.right = touchKeys.jump = touchKeys.throwHeld = false;
+  mouseKeys.left = mouseKeys.right = mouseKeys.jump = false;
+  syncKeys();
 }
 
 window.addEventListener('blur', resetInputState);
+
+function pointInEl(clientX, clientY, el, pad = 14) {
+  const r = el.getBoundingClientRect();
+  return clientX >= r.left - pad && clientX <= r.right + pad &&
+         clientY >= r.top - pad && clientY <= r.bottom + pad;
+}
+
+function handleTouchUpdate(e, isStart = false) {
+  e.preventDefault();
+  lastTouchTime = Date.now();
+  initAudio();
+
+  let left = false, right = false, jump = false, throwHeld = false;
+  const activeTouches = e.touches || [];
+
+  for (let i = 0; i < activeTouches.length; i++) {
+    const t = activeTouches[i];
+    if (pointInEl(t.clientX, t.clientY, btnLeft, 14)) left = true;
+    else if (pointInEl(t.clientX, t.clientY, btnRight, 14)) right = true;
+    if (pointInEl(t.clientX, t.clientY, btnJump, 14)) jump = true;
+    if (pointInEl(t.clientX, t.clientY, btnThrow, 14)) throwHeld = true;
+  }
+
+  touchKeys.left = left;
+  touchKeys.right = right;
+  touchKeys.jump = jump;
+  touchKeys.throwHeld = throwHeld;
+  syncKeys();
+
+  if (isStart && gameState === 'playing' && e.changedTouches) {
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      const ct = e.changedTouches[i];
+      if (pointInEl(ct.clientX, ct.clientY, btnThrow, 14)) throwMushroom();
+    }
+  }
+}
+
+mobileControls.addEventListener('touchstart', (e) => handleTouchUpdate(e, true), { passive: false });
+mobileControls.addEventListener('touchmove', (e) => handleTouchUpdate(e, false), { passive: false });
+mobileControls.addEventListener('touchend', (e) => handleTouchUpdate(e, false), { passive: false });
+mobileControls.addEventListener('touchcancel', (e) => handleTouchUpdate(e, false), { passive: false });
+
+function bindMouseBtn(el, keyName, isAction = false) {
+  el.addEventListener('mousedown', (e) => {
+    if (Date.now() - lastTouchTime < 500) return;
+    e.preventDefault();
+    initAudio();
+    if (isAction) {
+      btnThrow.classList.add('pressed');
+      if (gameState === 'playing') throwMushroom();
+    } else {
+      mouseKeys[keyName] = true;
+      syncKeys();
+    }
+  });
+  const end = () => {
+    if (isAction) btnThrow.classList.remove('pressed');
+    else { mouseKeys[keyName] = false; syncKeys(); }
+  };
+  el.addEventListener('mouseup', end);
+  el.addEventListener('mouseleave', end);
+}
+bindMouseBtn(btnLeft, 'left');
+bindMouseBtn(btnRight, 'right');
+bindMouseBtn(btnJump, 'jump');
+bindMouseBtn(btnThrow, 'throw', true);
 
 function togglePause() {
   if (gameState === 'playing') {
@@ -900,100 +983,21 @@ function togglePause() {
 
 btnPause.addEventListener('click', togglePause);
 
-// ================= CONTROLES TECLADO + MULTI-TOUCH POINTER =================
-const dpadZone = document.getElementById('dpad-zone');
-const btnLeft = document.getElementById('btn-left');
-const btnRight = document.getElementById('btn-right');
-const btnJump = document.getElementById('btn-jump');
-const btnThrow = document.getElementById('btn-throw');
-
-let dpadPointerId = null;
-let jumpPointerId = null;
-
-function updateDpadFromX(clientX) {
-  const rect = dpadZone.getBoundingClientRect();
-  const mid = rect.left + rect.width / 2;
-  if (clientX < mid) {
-    keys.left = true;
-    keys.right = false;
-    btnLeft.classList.add('pressed');
-    btnRight.classList.remove('pressed');
-  } else {
-    keys.left = false;
-    keys.right = true;
-    btnRight.classList.add('pressed');
-    btnLeft.classList.remove('pressed');
-  }
-}
-
-dpadZone.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
-  initAudio();
-  dpadPointerId = e.pointerId;
-  try { dpadZone.setPointerCapture(e.pointerId); } catch (_) {}
-  updateDpadFromX(e.clientX);
-});
-
-dpadZone.addEventListener('pointermove', (e) => {
-  if (e.pointerId !== dpadPointerId) return;
-  e.preventDefault();
-  updateDpadFromX(e.clientX);
-});
-
-function releaseDpad(e) {
-  if (e.pointerId !== dpadPointerId) return;
-  dpadPointerId = null;
-  keys.left = false;
-  keys.right = false;
-  btnLeft.classList.remove('pressed');
-  btnRight.classList.remove('pressed');
-}
-dpadZone.addEventListener('pointerup', releaseDpad);
-dpadZone.addEventListener('pointercancel', releaseDpad);
-
-btnJump.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
-  initAudio();
-  jumpPointerId = e.pointerId;
-  try { btnJump.setPointerCapture(e.pointerId); } catch (_) {}
-  keys.jump = true;
-  btnJump.classList.add('pressed');
-});
-
-function releaseJump(e) {
-  if (e.pointerId !== jumpPointerId) return;
-  jumpPointerId = null;
-  keys.jump = false;
-  btnJump.classList.remove('pressed');
-}
-btnJump.addEventListener('pointerup', releaseJump);
-btnJump.addEventListener('pointercancel', releaseJump);
-
-btnThrow.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
-  initAudio();
-  try { btnThrow.setPointerCapture(e.pointerId); } catch (_) {}
-  btnThrow.classList.add('pressed');
-  if (gameState === 'playing') throwMushroom();
-});
-btnThrow.addEventListener('pointerup', () => btnThrow.classList.remove('pressed'));
-btnThrow.addEventListener('pointercancel', () => btnThrow.classList.remove('pressed'));
-
 window.addEventListener('keydown', (e) => {
   initAudio();
   if (['KeyP', 'Escape'].includes(e.code)) { togglePause(); return; }
-  if (['ArrowLeft', 'KeyA'].includes(e.code)) { keys.left = true; btnLeft.classList.add('pressed'); }
-  if (['ArrowRight', 'KeyD'].includes(e.code)) { keys.right = true; btnRight.classList.add('pressed'); }
-  if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) { keys.jump = true; btnJump.classList.add('pressed'); e.preventDefault(); }
+  if (['ArrowLeft', 'KeyA'].includes(e.code)) { kbKeys.left = true; syncKeys(); }
+  if (['ArrowRight', 'KeyD'].includes(e.code)) { kbKeys.right = true; syncKeys(); }
+  if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) { kbKeys.jump = true; syncKeys(); e.preventDefault(); }
   if (['KeyF', 'KeyX', 'Enter'].includes(e.code) && gameState === 'playing') throwMushroom();
 });
 window.addEventListener('keyup', (e) => {
-  if (['ArrowLeft', 'KeyA'].includes(e.code)) { keys.left = false; btnLeft.classList.remove('pressed'); }
-  if (['ArrowRight', 'KeyD'].includes(e.code)) { keys.right = false; btnRight.classList.remove('pressed'); }
-  if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) { keys.jump = false; btnJump.classList.remove('pressed'); }
+  if (['ArrowLeft', 'KeyA'].includes(e.code)) { kbKeys.left = false; syncKeys(); }
+  if (['ArrowRight', 'KeyD'].includes(e.code)) { kbKeys.right = false; syncKeys(); }
+  if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) { kbKeys.jump = false; syncKeys(); }
 });
 
-// ================= FASES (BIOMAS + FOLCLORE + ESCASSEZ + CORAÇÕES DE VIDA) =================
+// ================= FASES (BIOMAS + FOLCLORE + ESCASSEZ + CORAÇÕES + COGUMELO DOURADO) =================
 const LEVELS = [
   {
     arena: 'witch', bossType: 'witch',
@@ -1052,6 +1056,56 @@ const LEVELS = [
   }
 ];
 
+// 1 Cogumelo Dourado (Tiro Forte) por fase — em locais altos, escondidos e difíceis de alcançar
+const GOLD_CHALLENGES = [
+  {
+    // Fase 1 (Bruxa): Escalada frágil no alto da mata no fim do Setor 1 (a partir de x:3550)
+    plats: [
+      { x: 3715, y: 240, w: 72, h: 16, type: 'fragile', shake: 0, broken: false, respawn: 0 },
+      { x: 3845, y: 165, w: 68, h: 16, type: 'fragile', shake: 0, broken: false, respawn: 0 },
+      { x: 3970, y: 95, w: 86, h: 18, type: 'plat' }
+    ],
+    bush: { x: 3982, y: 49 }
+  },
+  {
+    // Fase 2 (Lenhador): Rota secreta PARA TRÁS no alto do Rio 2 (a partir de x:5900)
+    plats: [
+      { x: 5765, y: 180, w: 70, h: 16, type: 'fragile', shake: 0, broken: false, respawn: 0 },
+      { x: 5575, y: 115, w: 74, h: 16, type: 'moving', minX: 5540, maxX: 5640, vx: 1.9, vy: 0 },
+      { x: 5412, y: 95, w: 86, h: 18, type: 'plat' }
+    ],
+    bush: { x: 5424, y: 49 }
+  },
+  {
+    // Fase 3 (Curupira): Topo oculto voltando sobre a Clareira da Emboscada (a partir de x:10550)
+    plats: [
+      { x: 10410, y: 175, w: 68, h: 16, type: 'fragile', shake: 0, broken: false, respawn: 0 },
+      { x: 10270, y: 105, w: 68, h: 16, type: 'fragile', shake: 0, broken: false, respawn: 0 },
+      { x: 10122, y: 95, w: 86, h: 18, type: 'plat' }
+    ],
+    bush: { x: 10134, y: 49 }
+  },
+  {
+    // Fase 4 (Saci): Além da Torre da Runa, seguindo sobre o abismo (a partir de x:16330)
+    plats: [
+      { x: 16535, y: 105, w: 72, h: 16, type: 'moving', minX: 16520, maxX: 16625, vx: 2.2, vy: 0 },
+      { x: 16745, y: 95, w: 68, h: 16, type: 'fragile', shake: 0, broken: false, respawn: 0 },
+      { x: 16860, y: 95, w: 84, h: 18, type: 'plat' }
+    ],
+    bush: { x: 16871, y: 49 }
+  },
+  {
+    // Fase 5 (Cuca): Rota aérea invertida acima do Portão Rúnico (a partir de x:17690)
+    plats: [
+      { x: 17555, y: 245, w: 68, h: 16, type: 'fragile', shake: 0, broken: false, respawn: 0 },
+      { x: 17390, y: 170, w: 72, h: 16, type: 'moving', minX: 17345, maxX: 17440, vx: -2.3, vy: 0 },
+      { x: 17225, y: 105, w: 68, h: 16, type: 'fragile', shake: 0, broken: false, respawn: 0 },
+      { x: 17088, y: 95, w: 86, h: 18, type: 'plat' }
+    ],
+    bush: { x: 17100, y: 49 }
+  }
+];
+
 const HEART_CHALLENGES = [
   {
     plats: [
@@ -1103,14 +1157,15 @@ const player = {
   invincible: 0, superTimer: 0
 };
 
-let platforms = [], mushrooms = [], secrets = [], lifeHearts = [], dogs = [], checkpoints = [];
+let platforms = [], mushrooms = [], secrets = [], goldSecret = null;
+let lifeHearts = [], dogs = [], checkpoints = [];
 let thorns = [], projectiles = [], bossAttacks = [], particles = [], ambientParticles = [];
 let boss = null, ambush = null, runeItem = null, runeGate = null;
 
 // ================= PARTÍCULAS =================
 function spawnParticles(x, y, color, count = 8, speed = 3, gravity = 0.12, size = 3.5) {
   for (let i = 0; i < count; i++) {
-    if (particles.length > 140) particles.shift();
+    if (particles.length > 150) particles.shift();
     const ang = Math.random() * Math.PI * 2;
     const spd = (0.4 + Math.random() * 0.8) * speed;
     particles.push({
@@ -1140,17 +1195,20 @@ function initAmbientParticles() {
 function showToast(text) {
   toastEl.textContent = text;
   toastEl.style.opacity = '1';
-  toastTimer = 135;
+  toastTimer = 150;
 }
 
 function loadLevel(index) {
   const cfg = LEVELS[index];
   currentLevel = index;
   ammo = 0;
-  lives = 5;
+  goldAmmo = 0;
+  lives = DEFAULT_LIVES;
   hasRune = false;
   bossActive = false;
+  bossRetriesLeft = 1;
   bossStartAmmo = 0;
+  bossStartGoldAmmo = 0;
   projectiles = [];
   bossAttacks = [];
   particles = [];
@@ -1237,6 +1295,15 @@ function loadLevel(index) {
     lifeHearts.push({ x: ch.heart.x, y: ch.heart.y, collected: false });
   });
 
+  // Desafio Secreto do Cogumelo Dourado (1 por fase — difícil de achar e alcançar!)
+  const gCh = GOLD_CHALLENGES[index];
+  gCh.plats.forEach(pl => platforms.push({ ...pl }));
+  goldSecret = { x: gCh.bush.x, y: gCh.bush.y, w: 62, h: 46, revealed: false, isGold: true };
+  mushrooms.push({
+    x: gCh.bush.x + 31, y: gCh.bush.y + 24,
+    type: 'gold', collected: false, hidden: true, secretRef: goldSecret
+  });
+
   checkpoints = [
     { x: 4180, y: GROUND_Y, active: false },
     { x: 8340, y: GROUND_Y, active: false },
@@ -1316,27 +1383,46 @@ function respawnAtCheckpoint(keepInvincible = true) {
   player.invincible = keepInvincible ? 90 : 40;
   cameraX = Math.max(0, Math.min(WORLD_WIDTH - viewW, player.x - viewW * 0.34));
 
-  if (bossActive && boss && boss.alive) {
-    bossActive = false;
-    boss.hp = boss.maxHp;
-    boss.fury = false;
-    boss.x = 22050;
-    boss.y = GROUND_Y - boss.h;
-    boss.vy = 0;
-    boss.attackTimer = 70;
-    boss.telegraph = 0;
-    bossAttacks = [];
-    ammo = Math.max(ammo, bossStartAmmo);
-    showToast('🔄 Munição restaurada na fogueira!');
-    syncMusic();
-  }
-
   if (ambush && ambush.active && !ambush.cleared) {
     ambush.active = false;
     ambush.triggered = false;
     ambush.progress = 0;
     dogs = dogs.filter(d => !d.ambushDog);
   }
+}
+
+function startBossRematch() {
+  lives = DEFAULT_LIVES;
+  ammo = bossStartAmmo;
+  goldAmmo = bossStartGoldAmmo;
+  projectiles = [];
+  bossAttacks = [];
+
+  boss.hp = boss.maxHp;
+  boss.fury = false;
+  boss.x = 22050;
+  boss.y = GROUND_Y - boss.h;
+  boss.vy = 0;
+  boss.vx = -boss.baseSpeed;
+  boss.attackTimer = 75;
+  boss.telegraph = 0;
+  boss.hitFlash = 0;
+  boss.screamAnim = 0;
+  bossActive = true;
+
+  player.x = BOSS_ARENA_X + 55;
+  player.y = GROUND_Y - player.h;
+  player.vx = 0;
+  player.vy = 0;
+  player.facing = 1;
+  player.grounded = true;
+  player.invincible = 95;
+
+  gameState = 'playing';
+  overlay.classList.add('hidden');
+  updateHUD();
+  syncMusic();
+  showToast(`⚔️ REVANCHE! ${DEFAULT_LIVES} VIDAS PADRÃO RESTAURADAS!`);
 }
 
 function startNewGame() {
@@ -1359,6 +1445,14 @@ function updateHUD() {
   powerBadge.style.display = player.superTimer > 0 ? 'inline' : 'none';
   runeBadge.style.display = hasRune ? 'inline' : 'none';
 
+  // Destaque do Super Tiro Dourado no HUD e no botão de ataque
+  goldBadge.style.display = goldAmmo > 0 ? 'inline' : 'none';
+  goldAmmoEl.textContent = goldAmmo;
+  const readyGoldNow = goldAmmo > 0 && bossActive;
+  btnThrow.classList.toggle('gold-ready', readyGoldNow);
+  throwIcon.textContent = readyGoldNow ? '🌟' : '🍄';
+  throwLabel.textContent = readyGoldNow ? '4X DANO' : 'ATACAR';
+
   const pct = Math.max(0, Math.min(100, (player.x / BOSS_ARENA_X) * 100));
   progressFill.style.width = `${pct}%`;
 
@@ -1372,7 +1466,33 @@ function updateHUD() {
 }
 
 function throwMushroom() {
-  if (ammo <= 0 || throwCooldown > 0) return;
+  if (throwCooldown > 0) return;
+
+  // Se estiver na arena do chefão com o Cogumelo Dourado, dispara o Super Tiro (4x dano)!
+  if (goldAmmo > 0 && bossActive && boss && boss.alive) {
+    goldAmmo--;
+    throwCooldown = 18;
+    player.throwAnim = 14;
+    screenShake = 6;
+    SFX.goldThrow();
+    projectiles.push({
+      x: player.x + (player.facing === 1 ? player.w : -14),
+      y: player.y + 12,
+      vx: player.facing * 13.0,
+      vy: -2.2, grav: 0.11,
+      r: 15, angle: 0, power: 'gold', damage: GOLD_SHOT_DAMAGE, active: true
+    });
+    updateHUD();
+    return;
+  }
+
+  if (ammo <= 0) {
+    if (goldAmmo > 0 && !bossActive && toastTimer <= 0) {
+      showToast('🌟 Super Tiro Dourado reservado para o Chefão!');
+    }
+    return;
+  }
+
   ammo--;
   throwCooldown = 14;
   player.throwAnim = 10;
@@ -1381,7 +1501,8 @@ function throwMushroom() {
     x: player.x + (player.facing === 1 ? player.w : -10),
     y: player.y + 14,
     vx: player.facing * 10.2,
-    vy: -4.0, r: 9, angle: 0, active: true
+    vy: -4.0, grav: 0.23,
+    r: 9, angle: 0, power: 'red', damage: 1, active: true
   });
   updateHUD();
 }
@@ -1389,24 +1510,46 @@ function throwMushroom() {
 function hurtPlayer(fallPit = false) {
   if (!fallPit && (player.invincible > 0 || player.superTimer > 0)) return;
   lives--;
-  player.invincible = 85;
+  player.invincible = bossActive ? 95 : 85;
   screenShake = 10;
   spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#e63946', 14, 4);
   SFX.hurt();
+
+  // Durante a batalha do chefão, consome vida na hora com leve recuo sem reiniciar a luta!
+  if (bossActive && boss && boss.alive && lives > 0) {
+    const pushDir = (player.x + player.w / 2) < (boss.x + boss.w / 2) ? -1 : 1;
+    player.vx = pushDir * 5.2;
+    player.vy = -5.6;
+    player.grounded = false;
+  }
+
   updateHUD();
 
   if (lives <= 0) {
-    gameState = 'gameover';
     resetInputState();
     syncMusic();
-    bossBarWrap.style.display = 'none';
     SFX.gameover();
+
+    // 1 chance extra para lutar novamente no chefão com as 5 vidas padrão!
+    if (bossActive && boss && boss.alive && bossRetriesLeft > 0) {
+      bossRetriesLeft = 0;
+      gameState = 'boss_retry';
+      overlayTitle.textContent = 'ÚLTIMA CHANCE NO CHEFÃO!';
+      overlayMsg.textContent = `Suas vidas acabaram contra ${boss.name}. Você tem 1 chance extra para enfrentar o chefão novamente com as ${DEFAULT_LIVES} vidas padrão e a munição de entrada!`;
+      btnPlay.textContent = `LUTAR DE NOVO (${DEFAULT_LIVES} ❤️)`;
+      btnRetryStage.style.display = 'none';
+      overlay.classList.remove('hidden');
+      return;
+    }
+
+    gameState = 'gameover';
+    bossBarWrap.style.display = 'none';
     overlayTitle.textContent = 'FIM DE JOGO';
     overlayMsg.textContent = `Você chegou até a Fase ${currentLevel + 1} (${LEVELS[currentLevel].bossName}) com ${score} pontos.`;
     btnPlay.textContent = 'NOVO JOGO (FASE 1)';
     btnRetryStage.style.display = 'inline-block';
     overlay.classList.remove('hidden');
-  } else if (fallPit || bossActive || (ambush && ambush.active)) {
+  } else if (fallPit || (ambush && ambush.active)) {
     respawnAtCheckpoint(true);
   }
 }
@@ -1612,7 +1755,6 @@ function update() {
     }
   }
 
-  // Queda em rio/abismo (independente da altura do canvas em retrato)
   if (player.y > GROUND_Y + 85) {
     hurtPlayer(true);
     return;
@@ -1664,7 +1806,6 @@ function update() {
     }
   }
 
-  // Runa Dourada
   if (runeItem && !runeItem.collected) {
     const dist = Math.hypot((player.x + player.w / 2) - runeItem.x, (player.y + player.h / 2) - runeItem.y);
     if (dist < 30) {
@@ -1678,7 +1819,6 @@ function update() {
     }
   }
 
-  // Corações de Vida
   for (const h of lifeHearts) {
     if (h.collected) continue;
     const dist = Math.hypot((player.x + player.w / 2) - h.x, (player.y + player.h / 2) - h.y);
@@ -1709,6 +1849,16 @@ function update() {
     }
   }
 
+  // Moita Secreta do Cogumelo Dourado
+  if (goldSecret && !goldSecret.revealed && rectIntersect(player, goldSecret)) {
+    goldSecret.revealed = true;
+    score += 400;
+    spawnParticles(goldSecret.x + 31, goldSecret.y + 22, '#ffea00', 22, 4.2, -0.02, 4.5);
+    spawnParticles(goldSecret.x + 31, goldSecret.y + 22, '#ff9e00', 12, 3.4, 0.04, 3.5);
+    SFX.gold();
+    showToast('🌟 SEGREDO RARO REVELADO! COGUMELO DOURADO!');
+  }
+
   for (const m of mushrooms) {
     if (m.collected) continue;
     if (m.hidden && m.secretRef && !m.secretRef.revealed) continue;
@@ -1719,6 +1869,12 @@ function update() {
         ammo++; score += 100;
         spawnParticles(m.x, m.y, '#ff4d6d', 10, 2.8, 0.05, 3);
         SFX.red();
+      } else if (m.type === 'gold') {
+        goldAmmo++; score += 500;
+        spawnParticles(m.x, m.y, '#ffea00', 24, 4.5, -0.03, 4.5);
+        spawnParticles(m.x, m.y, '#ff5400', 12, 3.5, 0.02, 3.5);
+        SFX.gold();
+        showToast(`🌟 COGUMELO DOURADO! Super Tiro (${GOLD_SHOT_DAMAGE}x dano no chefão)!`);
       } else if (m.type === 'purple') {
         player.superTimer = 380; score += 200;
         spawnParticles(m.x, m.y, '#c77dff', 16, 3.8, -0.02, 4);
@@ -1753,30 +1909,46 @@ function update() {
   if (!bossActive && boss && boss.alive && player.x >= BOSS_ARENA_X + 45) {
     bossActive = true;
     bossStartAmmo = ammo;
-    showToast(`⚔️ ${boss.name}`);
+    bossStartGoldAmmo = goldAmmo;
+    showToast(goldAmmo > 0 ? `⚔️ ${boss.name} — 🌟 SUPER TIRO PRONTO!` : `⚔️ ${boss.name}`);
     syncMusic();
   }
 
   for (const pr of projectiles) {
     if (!pr.active) continue;
-    pr.x += pr.vx; pr.vy += 0.23; pr.y += pr.vy;
-    pr.angle += Math.sign(pr.vx) * 0.28;
-    if (pr.y > GROUND_Y || pr.x < cameraX - 180 || pr.x > cameraX + viewW + 180) {
-      spawnParticles(pr.x, Math.min(pr.y, GROUND_Y), '#e63946', 5, 2, 0.12, 2.5);
+    pr.x += pr.vx; pr.vy += pr.grav; pr.y += pr.vy;
+    pr.angle += Math.sign(pr.vx) * (pr.power === 'gold' ? 0.38 : 0.28);
+    if (pr.power === 'gold' && animTick % 2 === 0) {
+      spawnParticles(pr.x, pr.y, '#ffea00', 2, 1.8, -0.02, 3.8);
+      spawnParticles(pr.x, pr.y, '#ff6d00', 1, 1.4, 0.02, 3);
+    }
+    if (pr.y > GROUND_Y || pr.x < cameraX - 220 || pr.x > cameraX + viewW + 220) {
+      spawnParticles(pr.x, Math.min(pr.y, GROUND_Y), pr.power === 'gold' ? '#ffea00' : '#e63946', pr.power === 'gold' ? 14 : 5, 2.5, 0.12, 3);
       pr.active = false; continue;
     }
     if (boss && boss.alive && bossActive &&
         pr.x + pr.r > boss.x && pr.x - pr.r < boss.x + boss.w &&
         pr.y + pr.r > boss.y && pr.y - pr.r < boss.y + boss.h) {
       pr.active = false;
-      boss.hp--;
-      boss.hitFlash = 10;
-      score += 350;
-      spawnParticles(pr.x, pr.y, '#ffd166', 12, 3.8, 0.1, 3.5);
-      spawnParticles(pr.x, pr.y, '#e63946', 6, 3, 0.12, 3);
-      SFX.bossHit();
+      const dmg = pr.damage || 1;
+      boss.hp = Math.max(0, boss.hp - dmg);
+      boss.hitFlash = pr.power === 'gold' ? 22 : 10;
+      score += pr.power === 'gold' ? 1000 : 350;
 
-      if (!boss.fury && boss.hp <= Math.ceil(boss.maxHp * 0.5)) {
+      if (pr.power === 'gold') {
+        screenShake = 16;
+        boss.x = Math.max(boss.minX, Math.min(boss.maxX - boss.w, boss.x + Math.sign(pr.vx) * 48));
+        spawnParticles(pr.x, pr.y, '#ffea00', 28, 5.5, 0.06, 5);
+        spawnParticles(pr.x, pr.y, '#ff5400', 18, 4.5, 0.08, 4.2);
+        SFX.goldHit();
+        showToast(`💥 SUPER TIRO DOURADO! -${dmg} VIDA NO CHEFÃO!`);
+      } else {
+        spawnParticles(pr.x, pr.y, '#ffd166', 12, 3.8, 0.1, 3.5);
+        spawnParticles(pr.x, pr.y, '#e63946', 6, 3, 0.12, 3);
+        SFX.bossHit();
+      }
+
+      if (!boss.fury && boss.hp > 0 && boss.hp <= Math.ceil(boss.maxHp * 0.5)) {
         boss.fury = true;
         screenShake = 12;
         showToast('🔥 CHEFÃO ENTROU EM MODO FÚRIA!');
@@ -1894,7 +2066,6 @@ function update() {
     }
   }
 
-  // Câmera adaptativa (widescreen fixa a arena; retrato acompanha o jogador dentro da arena)
   const maxWorldCam = Math.max(0, WORLD_WIDTH - viewW);
   if (bossActive && boss && boss.alive) {
     if (viewW >= WORLD_WIDTH - BOSS_ARENA_X) {
@@ -2123,7 +2294,6 @@ function drawLifeHearts() {
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(pulse, pulse);
-
     ctx.beginPath();
     ctx.moveTo(0, 11);
     ctx.bezierCurveTo(-15, 2, -15, -11, -6, -11);
@@ -2138,10 +2308,7 @@ function drawLifeHearts() {
     ctx.stroke();
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-    ctx.beginPath();
-    ctx.ellipse(-5, -5, 3, 2, -0.5, 0, Math.PI * 2);
-    ctx.fill();
-
+    ctx.beginPath(); ctx.ellipse(-5, -5, 3, 2, -0.5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 }
@@ -2212,50 +2379,71 @@ function drawCheckpointsAndGates() {
   }
 }
 
-function drawSecrets() {
+function drawBushSecret(s, isGold = false) {
+  const x = s.x - cameraX;
+  if (x + s.w < -25 || x > viewW + 25) return;
   const pulse = (Math.sin(animTick * 0.1) + 1) * 0.5;
-  for (const s of secrets) {
-    const x = s.x - cameraX;
-    if (x + s.w < -25 || x > viewW + 25) continue;
-    ctx.save();
-    ctx.globalAlpha = s.revealed ? 0.22 : 0.98;
-    ctx.fillStyle = '#0f3d23';
+  ctx.save();
+  ctx.globalAlpha = s.revealed ? 0.22 : 0.98;
+  ctx.fillStyle = isGold ? '#1c3b20' : '#0f3d23';
+  ctx.beginPath();
+  ctx.arc(x + 15, s.y + 32, 18, 0, Math.PI * 2);
+  ctx.arc(x + 32, s.y + 20, 22, 0, Math.PI * 2);
+  ctx.arc(x + 48, s.y + 32, 17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = isGold ? '#2d5e2e' : '#1b5e36';
+  ctx.beginPath();
+  ctx.arc(x + 22, s.y + 26, 12, 0, Math.PI * 2);
+  ctx.arc(x + 38, s.y + 24, 13, 0, Math.PI * 2);
+  ctx.fill();
+  if (!s.revealed) {
+    ctx.fillStyle = isGold
+      ? `rgba(255, 234, 0, ${0.45 + pulse * 0.55})`
+      : `rgba(255, 225, 110, ${0.35 + pulse * 0.6})`;
     ctx.beginPath();
-    ctx.arc(x + 15, s.y + 32, 18, 0, Math.PI * 2);
-    ctx.arc(x + 32, s.y + 20, 22, 0, Math.PI * 2);
-    ctx.arc(x + 48, s.y + 32, 17, 0, Math.PI * 2);
+    ctx.arc(x + 28, s.y + 18, isGold ? 3.4 : 2.8, 0, Math.PI * 2);
+    ctx.arc(x + 42, s.y + 30, isGold ? 2.8 : 2.2, 0, Math.PI * 2);
+    if (isGold) ctx.arc(x + 18, s.y + 29, 2.2, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = '#1b5e36';
-    ctx.beginPath();
-    ctx.arc(x + 22, s.y + 26, 12, 0, Math.PI * 2);
-    ctx.arc(x + 38, s.y + 24, 13, 0, Math.PI * 2);
-    ctx.fill();
-    if (!s.revealed) {
-      ctx.fillStyle = `rgba(255, 225, 110, ${0.35 + pulse * 0.6})`;
-      ctx.beginPath();
-      ctx.arc(x + 28, s.y + 18, 2.8, 0, Math.PI * 2);
-      ctx.arc(x + 42, s.y + 30, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
   }
+  ctx.restore();
 }
 
-function drawMushroom(x, y, type, rot = 0) {
+function drawSecrets() {
+  for (const s of secrets) drawBushSecret(s, false);
+  if (goldSecret) drawBushSecret(goldSecret, true);
+}
+
+function drawMushroom(x, y, type, rot = 0, scale = 1) {
   ctx.save();
   ctx.translate(x, y);
   if (rot) ctx.rotate(rot);
+  if (scale !== 1) ctx.scale(scale, scale);
 
-  const glowColor = type === 'red' ? 'rgba(255, 77, 109, 0.22)' : type === 'purple' ? 'rgba(199, 125, 255, 0.32)' : 'rgba(85, 166, 48, 0.25)';
+  const glowColor = type === 'gold'
+    ? 'rgba(255, 234, 0, 0.42)'
+    : type === 'red' ? 'rgba(255, 77, 109, 0.22)'
+    : type === 'purple' ? 'rgba(199, 125, 255, 0.32)'
+    : 'rgba(85, 166, 48, 0.25)';
+
   ctx.fillStyle = glowColor;
-  ctx.beginPath(); ctx.arc(0, -1, 16, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, -1, type === 'gold' ? 20 : 16, 0, Math.PI * 2); ctx.fill();
 
-  ctx.fillStyle = '#f8f9fa'; ctx.fillRect(-5, 0, 10, 12);
-  ctx.fillStyle = '#dee2e6'; ctx.fillRect(1, 0, 4, 12);
-  ctx.fillStyle = type === 'red' ? '#c1121f' : type === 'purple' ? '#7209b7' : '#2b9348';
+  ctx.fillStyle = type === 'gold' ? '#fff3b0' : '#f8f9fa';
+  ctx.fillRect(-5, 0, 10, 12);
+  ctx.fillStyle = type === 'gold' ? '#ffd166' : '#dee2e6';
+  ctx.fillRect(1, 0, 4, 12);
+
+  ctx.fillStyle = type === 'gold' ? '#e85d04'
+    : type === 'red' ? '#c1121f'
+    : type === 'purple' ? '#7209b7' : '#2b9348';
   ctx.beginPath(); ctx.arc(0, 1, 13, Math.PI, 0); ctx.fill();
-  ctx.fillStyle = type === 'red' ? '#e63946' : type === 'purple' ? '#9d4edd' : '#55a630';
+
+  ctx.fillStyle = type === 'gold' ? '#ffea00'
+    : type === 'red' ? '#e63946'
+    : type === 'purple' ? '#9d4edd' : '#55a630';
   ctx.beginPath(); ctx.arc(-1, 0, 11, Math.PI, 0); ctx.fill();
+
   ctx.fillStyle = '#fff';
   ctx.beginPath();
   ctx.arc(-5, -4, 2.4, 0, Math.PI * 2);
@@ -2281,6 +2469,9 @@ function drawGnome() {
   if (player.superTimer > 0) {
     ctx.fillStyle = 'rgba(199, 125, 255, 0.28)';
     ctx.beginPath(); ctx.arc(x + player.w / 2, y + player.h / 2, 32 + Math.sin(animTick * 0.2) * 3, 0, Math.PI * 2); ctx.fill();
+  } else if (goldAmmo > 0 && bossActive) {
+    ctx.fillStyle = 'rgba(255, 234, 0, 0.18)';
+    ctx.beginPath(); ctx.arc(x + player.w / 2, y + player.h / 2, 26 + Math.sin(animTick * 0.18) * 3, 0, Math.PI * 2); ctx.fill();
   }
 
   if (player.grounded) {
@@ -2540,15 +2731,15 @@ function drawTerrain() {
       ctx.fillStyle = '#582f0e'; ctx.fillRect(x, p.y + p.h - 5, p.w, 5);
       ctx.strokeStyle = '#2b1808'; ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(x + 22, p.y); ctx.lineTo(x + 34, p.y + p.h);
-      ctx.moveTo(x + 68, p.y); ctx.lineTo(x + 56, p.y + p.h);
+      ctx.moveTo(x + 18, p.y); ctx.lineTo(x + 28, p.y + p.h);
+      ctx.moveTo(x + p.w - 20, p.y); ctx.lineTo(x + p.w - 30, p.y + p.h);
       ctx.stroke();
     } else if (p.type === 'moving') {
       ctx.fillStyle = '#6f4518'; ctx.fillRect(x, p.y, p.w, p.h);
       ctx.fillStyle = '#936639'; ctx.fillRect(x, p.y + 2, p.w, 5);
       ctx.fillStyle = '#ffd166';
-      ctx.fillRect(x + 12, p.y, 5, p.h);
-      ctx.fillRect(x + p.w - 17, p.y, 5, p.h);
+      ctx.fillRect(x + 10, p.y, 5, p.h);
+      ctx.fillRect(x + p.w - 15, p.y, 5, p.h);
     } else {
       ctx.fillStyle = '#5c3a21'; ctx.fillRect(x, p.y, p.w, p.h);
       ctx.fillStyle = '#3d220c'; ctx.fillRect(x, p.y + p.h - 5, p.w, 5);
@@ -2574,12 +2765,11 @@ function drawParticles() {
 }
 
 function drawScreenOverlays() {
-  // Barra visual da Emboscada (sempre centralizada na tela)
   if (ambush && ambush.active) {
     const ratio = ambush.progress / ambush.maxProgress;
     const bw = Math.min(240, viewW - 40);
     const bx = viewW / 2 - bw / 2;
-    const by = 82;
+    const by = 86;
     ctx.fillStyle = 'rgba(0,0,0,0.68)';
     ctx.fillRect(bx - 4, by - 4, bw + 8, 22);
     ctx.fillStyle = '#ff9e00';
@@ -2590,7 +2780,6 @@ function drawScreenOverlays() {
     ctx.fillText('EMBOSCADA — RESISTINDO À MATILHA', viewW / 2, by - 8);
   }
 
-  // Indicador lateral do Chefão quando fora da tela (útil no celular vertical)
   if (bossActive && boss && boss.alive) {
     const bx = boss.x - cameraX;
     const warn = boss.telegraph > 0;
@@ -2656,15 +2845,17 @@ function draw() {
     if (m.hidden && m.secretRef && !m.secretRef.revealed) continue;
     const x = m.x - cameraX;
     if (x >= -25 && x <= viewW + 25) {
-      const floatY = Math.sin(animTick * 0.08 + m.x * 0.02) * 2;
-      drawMushroom(x, m.y + floatY, m.type);
+      const floatY = Math.sin(animTick * 0.08 + m.x * 0.02) * 2.5;
+      drawMushroom(x, m.y + floatY, m.type, 0, m.type === 'gold' ? 1.18 : 1);
     }
   }
 
   drawLifeHearts();
 
   for (const pr of projectiles) {
-    if (pr.active) drawMushroom(pr.x - cameraX, pr.y, 'red', pr.angle);
+    if (pr.active) {
+      drawMushroom(pr.x - cameraX, pr.y, pr.power === 'gold' ? 'gold' : 'red', pr.angle, pr.power === 'gold' ? 1.4 : 1);
+    }
   }
 
   dogs.forEach(drawDog);
@@ -2675,8 +2866,6 @@ function draw() {
   drawParticles();
 
   ctx.restore();
-
-  // Elementos fixos da tela (fora do offset vertical)
   drawScreenOverlays();
 }
 
@@ -2690,6 +2879,8 @@ btnPlay.addEventListener('click', () => {
   initAudio();
   if (gameState === 'paused') {
     togglePause();
+  } else if (gameState === 'boss_retry') {
+    startBossRematch();
   } else if (gameState === 'nextlevel') {
     loadLevel(currentLevel + 1);
     gameState = 'playing';
